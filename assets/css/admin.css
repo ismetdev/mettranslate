@@ -1,0 +1,339 @@
+/**
+ * MetTranslate admin styles.
+ *
+ * Design intent: sit natively inside WP admin, disciplined and calm, one
+ * teal accent as the signature. Fully responsive; tabs scroll horizontally
+ * on narrow screens. Respects prefers-reduced-motion and keyboard focus.
+ */
+
+:root {
+	--mtwp-accent: #0f766e;        /* teal 700 */
+	--mtwp-accent-soft: #ccfbf1;   /* teal 100 */
+	--mtwp-ink: #1e2327;
+	--mtwp-muted: #646970;
+	--mtwp-line: #dcdcde;
+	--mtwp-bg: #f6f7f7;
+	--mtwp-card: #ffffff;
+	--mtwp-good: #067d3f;
+	--mtwp-good-bg: #edfaef;
+	--mtwp-warn: #8a6d0b;
+	--mtwp-warn-bg: #fcf7e3;
+	--mtwp-bad: #b32d2e;
+	--mtwp-bad-bg: #fcf0f1;
+	--mtwp-radius: 8px;
+}
+
+/* Reset the default admin white gap so our header reaches nicely. */
+.mtwp-wrap {
+	margin: 20px 20px 40px 0;
+	max-width: 1080px;
+	color: var(--mtwp-ink);
+}
+
+/* ---------- Header ---------- */
+.mtwp-header {
+	background: linear-gradient(120deg, #0f766e 0%, #115e59 100%);
+	border-radius: var(--mtwp-radius) var(--mtwp-radius) 0 0;
+	color: #fff;
+}
+.mtwp-header-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 22px 24px;
+}
+.mtwp-brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+.mtwp-brand-mark {
+	font-size: 34px;
+	width: 34px;
+	height: 34px;
+	line-height: 34px;
+}
+.mtwp-brand-title {
+	margin: 0;
+	font-size: 20px;
+	line-height: 1.2;
+	color: #fff;
+	font-weight: 600;
+}
+.mtwp-brand-sub {
+	margin: 2px 0 0;
+	font-size: 13px;
+	color: rgba(255, 255, 255, 0.82);
+}
+.mtwp-version {
+	font-size: 12px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.16);
+	color: #fff;
+	white-space: nowrap;
+}
+
+/* ---------- Tabs ---------- */
+.mtwp-tabs {
+	display: flex;
+	gap: 2px;
+	background: #fff;
+	border: 1px solid var(--mtwp-line);
+	border-top: none;
+	padding: 0 8px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+.mtwp-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 14px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--mtwp-muted);
+	text-decoration: none;
+	border-bottom: 3px solid transparent;
+	white-space: nowrap;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+.mtwp-tab .dashicons {
+	font-size: 17px;
+	width: 17px;
+	height: 17px;
+}
+.mtwp-tab:hover,
+.mtwp-tab:focus {
+	color: var(--mtwp-accent);
+}
+.mtwp-tab.is-active {
+	color: var(--mtwp-accent);
+	border-bottom-color: var(--mtwp-accent);
+}
+.mtwp-tab:focus-visible {
+	outline: 2px solid var(--mtwp-accent);
+	outline-offset: -2px;
+}
+
+/* ---------- Body / panels ---------- */
+.mtwp-body {
+	background: var(--mtwp-bg);
+	border: 1px solid var(--mtwp-line);
+	border-top: none;
+	border-radius: 0 0 var(--mtwp-radius) var(--mtwp-radius);
+	padding: 24px;
+}
+.mtwp-panel {
+	background: var(--mtwp-card);
+	border: 1px solid var(--mtwp-line);
+	border-radius: var(--mtwp-radius);
+	padding: 24px;
+}
+.mtwp-panel-title {
+	margin: 0 0 4px;
+	font-size: 17px;
+	font-weight: 600;
+}
+.mtwp-panel-desc {
+	margin: 0 0 20px;
+	color: var(--mtwp-muted);
+	font-size: 13px;
+	max-width: 60ch;
+}
+
+/* ---------- Dashboard cards ---------- */
+.mtwp-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 14px;
+	margin-bottom: 8px;
+}
+.mtwp-card {
+	border: 1px solid var(--mtwp-line);
+	border-radius: var(--mtwp-radius);
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: #fff;
+}
+.mtwp-card-label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--mtwp-muted);
+}
+.mtwp-card-value {
+	font-size: 15px;
+	font-weight: 600;
+	word-break: break-word;
+}
+.mtwp-badge {
+	display: inline-block;
+	width: fit-content;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.mtwp-badge.is-good { background: var(--mtwp-good-bg); color: var(--mtwp-good); }
+.mtwp-badge.is-warn { background: var(--mtwp-warn-bg); color: var(--mtwp-warn); }
+.mtwp-badge.is-bad  { background: var(--mtwp-bad-bg);  color: var(--mtwp-bad); }
+
+/* ---------- Callouts ---------- */
+.mtwp-callout {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border-radius: var(--mtwp-radius);
+	font-size: 13px;
+	border-left: 4px solid var(--mtwp-accent);
+	background: var(--mtwp-accent-soft);
+	color: #134e4a;
+}
+.mtwp-callout.is-good { border-left-color: var(--mtwp-good); background: var(--mtwp-good-bg); color: var(--mtwp-good); }
+.mtwp-callout.is-bad  { border-left-color: var(--mtwp-bad);  background: var(--mtwp-bad-bg);  color: var(--mtwp-bad); }
+.mtwp-callout.is-info { border-left-color: var(--mtwp-accent); background: var(--mtwp-accent-soft); color: #134e4a; }
+
+/* ---------- Fields ---------- */
+.mtwp-field {
+	margin-bottom: 22px;
+}
+.mtwp-label {
+	display: block;
+	font-weight: 600;
+	font-size: 13px;
+	margin-bottom: 6px;
+}
+.mtwp-input,
+.mtwp-textarea {
+	width: 100%;
+	max-width: 520px;
+	border: 1px solid #8c8f94;
+	border-radius: 6px;
+	padding: 8px 10px;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+.mtwp-input:focus,
+.mtwp-textarea:focus {
+	border-color: var(--mtwp-accent);
+	box-shadow: 0 0 0 1px var(--mtwp-accent);
+	outline: none;
+}
+.mtwp-input-sm { max-width: 120px; }
+.mtwp-input-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.mtwp-textarea { max-width: 640px; resize: vertical; }
+.mtwp-input-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	max-width: 520px;
+}
+.mtwp-input-row .mtwp-input { flex: 1; }
+.mtwp-suffix { margin-left: 8px; color: var(--mtwp-muted); font-size: 13px; }
+.mtwp-help {
+	margin: 6px 0 0;
+	color: var(--mtwp-muted);
+	font-size: 12px;
+	max-width: 60ch;
+}
+
+/* ---------- Switch ---------- */
+.mtwp-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+}
+.mtwp-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.mtwp-switch-slider {
+	position: relative;
+	width: 42px;
+	height: 24px;
+	background: #c3c4c7;
+	border-radius: 999px;
+	transition: background 0.15s ease;
+	flex: 0 0 auto;
+}
+.mtwp-switch-slider::before {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	background: #fff;
+	border-radius: 50%;
+	transition: transform 0.15s ease;
+}
+.mtwp-switch input:checked + .mtwp-switch-slider { background: var(--mtwp-accent); }
+.mtwp-switch input:checked + .mtwp-switch-slider::before { transform: translateX(18px); }
+.mtwp-switch input:focus-visible + .mtwp-switch-slider {
+	outline: 2px solid var(--mtwp-accent);
+	outline-offset: 2px;
+}
+.mtwp-switch-text { font-weight: 600; font-size: 13px; }
+
+/* ---------- Import/Export ---------- */
+.mtwp-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+.mtwp-subcard {
+	border: 1px solid var(--mtwp-line);
+	border-radius: var(--mtwp-radius);
+	padding: 18px;
+	background: #fff;
+}
+.mtwp-subtitle {
+	margin: 0 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+}
+.mtwp-check,
+.mtwp-check span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.mtwp-file { display: block; margin-bottom: 8px; font-size: 13px; }
+.mtwp-code {
+	background: #1e2327;
+	color: #e6edf3;
+	border-radius: var(--mtwp-radius);
+	padding: 16px;
+	font-size: 12px;
+	line-height: 1.6;
+	overflow-x: auto;
+	white-space: pre;
+	margin: 8px 0 0;
+}
+
+/* ---------- Misc ---------- */
+.mtwp-divider { border: none; border-top: 1px solid var(--mtwp-line); margin: 24px 0; }
+.mtwp-list { margin: 0 0 8px 18px; font-size: 13px; line-height: 1.8; }
+.mtwp-kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mtwp-kv th, .mtwp-kv td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--mtwp-line); }
+.mtwp-kv th { width: 140px; color: var(--mtwp-muted); font-weight: 600; }
+.mtwp-submit { margin-top: 8px !important; }
+
+/* ---------- Responsive ---------- */
+@media screen and (max-width: 782px) {
+	.mtwp-wrap { margin-right: 10px; }
+	.mtwp-header-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+	.mtwp-body { padding: 14px; }
+	.mtwp-panel { padding: 16px; }
+	.mtwp-tab { padding: 12px 12px; }
+	.mtwp-tab-label { font-size: 12px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.mtwp-tab,
+	.mtwp-input,
+	.mtwp-textarea,
+	.mtwp-switch-slider,
+	.mtwp-switch-slider::before {
+		transition: none;
+	}
+}
