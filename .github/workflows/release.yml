@@ -1,0 +1,49 @@
+name: Build zip and publish release on tag
+
+# Runs when you push a version tag like v0.5.0. It builds a clean, correctly
+# structured mettranslate.zip on Linux (forward-slash paths, so it never
+# suffers the Windows/PowerShell backslash corruption), creates the matching
+# GitHub Release, and attaches the zip. The bundled Plugin Update Checker
+# delivers this zip to WordPress sites, so its structure must be exactly
+# mettranslate/...
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build clean plugin zip
+        run: |
+          # Stage the plugin inside a folder named exactly "mettranslate" so the
+          # zip unpacks to wp-content/plugins/mettranslate/ on the target site.
+          # Plain cp + zip keeps forward-slash paths, always valid on Linux and
+          # WordPress.
+          mkdir -p build/mettranslate
+          for item in $(ls -A | grep -vE '^(\.git|\.github|\.gitattributes|\.gitignore|\.claude|node_modules|build)$'); do
+            cp -r "$item" build/mettranslate/
+          done
+          cd build
+          zip -rq ../mettranslate.zip mettranslate -x "*.zip"
+          cd ..
+          echo "---- zip contents (first 20 entries) ----"
+          unzip -l mettranslate.zip | head -20
+          echo "---- verifying main plugin file is present ----"
+          unzip -l mettranslate.zip | grep -q "mettranslate/mettranslate.php" && echo "OK: mettranslate/mettranslate.php present" || (echo "ERROR: main file missing" && exit 1)
+          echo "---- verifying update library is present ----"
+          unzip -l mettranslate.zip | grep -q "mettranslate/libs/plugin-update-checker/plugin-update-checker.php" && echo "OK: update library present" || (echo "ERROR: update library missing" && exit 1)
+
+      - name: Create release and attach zip
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mettranslate.zip

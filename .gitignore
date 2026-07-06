@@ -21,3 +21,7 @@ vendor/
 
 # Claude Code personal/local settings
 .claude/settings.local.json
+
+# Build output from the release workflow
+/build/
+*.zip
