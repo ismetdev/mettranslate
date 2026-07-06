@@ -34,24 +34,13 @@ class MetTranslate_Metabox {
 	const POST_TYPE = 'post';
 
 	/**
-	 * On the source post: the linked Malay post id.
+	 * Link meta keys. Aliased from MetTranslate_Settings so there is one
+	 * canonical value, while keeping this class's public API stable.
 	 */
-	const META_TRANSLATION_ID = '_mettranslate_translation_id';
-
-	/**
-	 * On the Malay post: the source English post id.
-	 */
-	const META_SOURCE_ID = '_mettranslate_source_id';
-
-	/**
-	 * On the Malay post: the target language marker.
-	 */
-	const META_LANG = '_mettranslate_lang';
-
-	/**
-	 * On the Malay post: flag marking it as a translation (value 1).
-	 */
-	const META_IS_TRANSLATION = '_mettranslate_is_translation';
+	const META_TRANSLATION_ID = MetTranslate_Settings::META_TRANSLATION_ID;
+	const META_SOURCE_ID      = MetTranslate_Settings::META_SOURCE_ID;
+	const META_LANG           = MetTranslate_Settings::META_LANG;
+	const META_IS_TRANSLATION = MetTranslate_Settings::META_IS_TRANSLATION;
 
 	/**
 	 * Wire hooks.

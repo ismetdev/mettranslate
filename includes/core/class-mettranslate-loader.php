@@ -30,11 +30,9 @@ class MetTranslate_Loader {
 
 		if ( is_admin() ) {
 			$this->init_admin();
+		} else {
+			$this->init_frontend();
 		}
-
-		// Phase 2+ subsystems are initialised here as they are built:
-		// $this->init_api();
-		// $this->init_frontend();
 	}
 
 	/**
@@ -52,10 +50,9 @@ class MetTranslate_Loader {
 		if ( is_admin() ) {
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-admin.php';
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-metabox.php';
+		} else {
+			require_once METTRANSLATE_PATH . 'includes/frontend/class-mettranslate-frontend.php';
 		}
-
-		// Later phases add require_once lines here, for example:
-		// require_once METTRANSLATE_PATH . 'includes/frontend/class-mettranslate-toggle.php';
 	}
 
 	/**
@@ -69,6 +66,16 @@ class MetTranslate_Loader {
 
 		$metabox = new MetTranslate_Metabox();
 		$metabox->init();
+	}
+
+	/**
+	 * Boot the front-end output (hreflang tags and the language switch).
+	 *
+	 * @return void
+	 */
+	private function init_frontend() {
+		$frontend = new MetTranslate_Frontend();
+		$frontend->init();
 	}
 
 	/**

@@ -104,6 +104,54 @@ class MetTranslate_Admin {
 				),
 			)
 		);
+
+		// The Language Switch tab needs the shared front-end look plus its own
+		// layout and live-preview script.
+		if ( 'switch' === $this->get_active_tab() ) {
+			wp_enqueue_style(
+				'mettranslate-frontend',
+				METTRANSLATE_URL . 'assets/css/frontend.css',
+				array(),
+				METTRANSLATE_VERSION
+			);
+			wp_enqueue_style(
+				'mettranslate-switch-admin',
+				METTRANSLATE_URL . 'assets/css/switch-admin.css',
+				array( 'mettranslate-admin', 'mettranslate-frontend' ),
+				METTRANSLATE_VERSION
+			);
+			wp_enqueue_script(
+				'mettranslate-switch-admin',
+				METTRANSLATE_URL . 'assets/js/switch-admin.js',
+				array(),
+				METTRANSLATE_VERSION,
+				true
+			);
+
+			$defaults = MetTranslate_Settings::get_defaults();
+			wp_localize_script(
+				'mettranslate-switch-admin',
+				'MetTranslateSwitch',
+				array(
+					'flags'     => array(
+						'en' => METTRANSLATE_URL . 'assets/flags/gb.svg',
+						'ms' => METTRANSLATE_URL . 'assets/flags/my.svg',
+					),
+					'defaults'  => array(
+						'switch_enabled'        => (int) $defaults['switch_enabled'],
+						'switch_position'       => $defaults['switch_position'],
+						'switch_show_flag'      => (int) $defaults['switch_show_flag'],
+						'switch_show_name'      => (int) $defaults['switch_show_name'],
+						'switch_label_en_on_en' => $defaults['switch_label_en_on_en'],
+						'switch_label_ms_on_en' => $defaults['switch_label_ms_on_en'],
+						'switch_label_en_on_ms' => $defaults['switch_label_en_on_ms'],
+						'switch_label_ms_on_ms' => $defaults['switch_label_ms_on_ms'],
+					),
+					'hoverHint' => __( 'Preview. Hover the switch to see the reveal.', 'mettranslate' ),
+					'offHint'   => __( 'The switch is turned off. Turn it on and save to show it.', 'mettranslate' ),
+				)
+			);
+		}
 	}
 
 	/**

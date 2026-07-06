@@ -1,0 +1,92 @@
+/**
+ * MetTranslate floating language switch.
+ *
+ * Shared by the front end and by the live preview in the settings tab. The
+ * preview adds a --preview modifier that swaps fixed positioning for absolute
+ * inside the preview stage (see switch-admin.css).
+ */
+
+.mtwp-switch {
+	position: fixed;
+	z-index: 99990;
+	font-size: 14px;
+	line-height: 1;
+}
+.mtwp-switch.is-bottom-right { right: 20px; bottom: 20px; }
+.mtwp-switch.is-bottom-left  { left: 20px;  bottom: 20px; }
+.mtwp-switch.is-top-right    { right: 20px; top: 20px; }
+.mtwp-switch.is-top-left     { left: 20px;  top: 20px; }
+
+/* Keep clear of the admin bar for logged-in users on top placements. */
+body.admin-bar .mtwp-switch.is-top-right,
+body.admin-bar .mtwp-switch.is-top-left { top: 52px; }
+
+.mtwp-switch-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 2px 10px rgba( 0, 0, 0, 0.18 );
+	overflow: hidden;
+	min-width: 44px;
+}
+
+/* Bottom corners reveal upward, so the active language sits at the bottom. */
+.mtwp-switch.is-bottom-right .mtwp-switch-list,
+.mtwp-switch.is-bottom-left .mtwp-switch-list {
+	flex-direction: column-reverse;
+}
+
+.mtwp-switch-item {
+	margin: 0;
+}
+
+.mtwp-switch-link {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	color: #1e1e1e;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.mtwp-switch-link:hover,
+.mtwp-switch-link:focus {
+	background: #f2f4f5;
+	color: #1e1e1e;
+}
+
+.mtwp-switch-flag {
+	display: block;
+	width: 20px;
+	height: 14px;
+	border-radius: 2px;
+	flex: 0 0 auto;
+	object-fit: cover;
+}
+.mtwp-switch-name {
+	font-weight: 600;
+}
+
+/* The other language stays hidden until hover, focus, or open. */
+.mtwp-switch-item:not( .is-active ) {
+	max-height: 0;
+	opacity: 0;
+	overflow: hidden;
+	transition: max-height 0.25s ease, opacity 0.2s ease;
+}
+.mtwp-switch:hover .mtwp-switch-item:not( .is-active ),
+.mtwp-switch:focus-within .mtwp-switch-item:not( .is-active ),
+.mtwp-switch.is-open .mtwp-switch-item:not( .is-active ) {
+	max-height: 60px;
+	opacity: 1;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.mtwp-switch-item:not( .is-active ) {
+		transition: none;
+	}
+}

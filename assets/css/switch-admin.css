@@ -1,0 +1,145 @@
+/**
+ * MetTranslate Language Switch tab.
+ *
+ * The 50:50 layout and the preview stage. The switch inside the stage reuses
+ * the shared frontend.css look, with the --preview modifier swapping fixed
+ * positioning for absolute inside the stage.
+ */
+
+.mtwp-switch-layout {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	align-items: flex-start;
+}
+.mtwp-switch-preview-col,
+.mtwp-switch-controls-col {
+	flex: 1 1 320px;
+	min-width: 280px;
+}
+
+.mtwp-switch-stage {
+	position: relative;
+	border: 1px solid var( --mtwp-line, #dcdcde );
+	border-radius: var( --mtwp-radius, 8px );
+	background: #f6f7f7;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	min-height: 320px;
+}
+.mtwp-switch-stage-bar {
+	display: flex;
+	gap: 6px;
+	padding: 10px 12px;
+	background: #e9eaec;
+	border-bottom: 1px solid var( --mtwp-line, #dcdcde );
+}
+.mtwp-switch-stage-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #c3c4c7;
+	display: inline-block;
+}
+.mtwp-switch-stage-body {
+	position: relative;
+	flex: 1;
+	min-height: 260px;
+	padding: 16px;
+}
+.mtwp-switch-stage-hint {
+	color: #646970;
+	font-size: 12px;
+	margin: 0;
+}
+
+/* Preview switch sits inside the stage, not fixed to the viewport. */
+.mtwp-switch-stage-body .mtwp-switch--preview {
+	position: absolute;
+}
+.mtwp-switch-stage-body .mtwp-switch--preview.is-dimmed {
+	opacity: 0.35;
+}
+
+.mtwp-switch-preview-lang {
+	margin-top: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	font-size: 13px;
+}
+.mtwp-switch-preview-lang .mtwp-label {
+	margin: 0 4px 0 0;
+}
+
+.mtwp-sw-positions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	max-width: 320px;
+}
+.mtwp-sw-pos {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 1px solid var( --mtwp-line, #dcdcde );
+	border-radius: 6px;
+	padding: 8px 10px;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.mtwp-sw-labels {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	max-width: 440px;
+}
+.mtwp-sw-labels label {
+	display: block;
+}
+.mtwp-sw-labels .mtwp-help {
+	display: block;
+	margin: 0 0 4px;
+}
+
+.mtwp-switch-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+}
+.mtwp-switch-toggle input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+/* The base .mtwp-switch-slider look comes from admin.css; its checked-state
+   selector targets a different class, so re-declare it for this toggle. */
+.mtwp-switch-toggle input:checked + .mtwp-switch-slider {
+	background: var( --mtwp-accent, #0f766e );
+}
+.mtwp-switch-toggle input:checked + .mtwp-switch-slider::before {
+	transform: translateX( 18px );
+}
+.mtwp-switch-toggle input:focus-visible + .mtwp-switch-slider {
+	outline: 2px solid var( --mtwp-accent, #0f766e );
+	outline-offset: 2px;
+}
+
+.mtwp-sw-actions {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	margin-top: 8px;
+}
+
+@media ( max-width: 782px ) {
+	.mtwp-sw-positions,
+	.mtwp-sw-labels {
+		grid-template-columns: 1fr;
+	}
+}

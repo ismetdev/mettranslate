@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 14" width="56" height="28" role="img" aria-label="Malaysia">
+  <rect x="0" y="0" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="1" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="2" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="3" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="4" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="5" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="6" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="7" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="8" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="9" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="10" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="11" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="12" width="28" height="1" fill="#CC0001"/>
+  <rect x="0" y="13" width="28" height="1" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="14" height="8" fill="#010066"/>
+  <defs><mask id="mtwp-my-cres">
+    <circle cx="6.40" cy="4.00" r="2.70" fill="#fff"/>
+    <circle cx="7.35" cy="4.00" r="2.15" fill="#000"/>
+  </mask></defs>
+  <circle cx="6.40" cy="4.00" r="2.70" fill="#FFCC00" mask="url(#mtwp-my-cres)"/>
+  <path d="M10.350 1.850 L10.555 3.103 L11.283 2.063 L10.924 3.281 L12.031 2.659 L11.179 3.601 L12.446 3.522 L11.270 4.000 L12.446 4.478 L11.179 4.399 L12.031 5.341 L10.924 4.719 L11.283 5.937 L10.555 4.897 L10.350 6.150 L10.145 4.897 L9.417 5.937 L9.776 4.719 L8.669 5.341 L9.521 4.399 L8.254 4.478 L9.430 4.000 L8.254 3.522 L9.521 3.601 L8.669 2.659 L9.776 3.281 L9.417 2.063 L10.145 3.103 Z" fill="#FFCC00"/>
+</svg>
