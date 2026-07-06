@@ -309,6 +309,12 @@
 	margin: 8px 0 0;
 }
 
+/* ---------- Test connection result ---------- */
+.mtwp-test-result { margin-top: 12px; }
+.mtwp-test-result .mtwp-callout { margin: 10px 0 0; }
+.mtwp-test-sample { margin-bottom: 4px; word-break: break-word; }
+.mtwp-test-sample strong { color: var(--mtwp-muted); font-weight: 600; }
+
 /* ---------- Misc ---------- */
 .mtwp-divider { border: none; border-top: 1px solid var(--mtwp-line); margin: 24px 0; }
 .mtwp-list { margin: 0 0 8px 18px; font-size: 13px; line-height: 1.8; }

@@ -42,6 +42,9 @@ class MetTranslate_Admin {
 		// Import / export use admin-post handlers.
 		add_action( 'admin_post_mettranslate_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_mettranslate_import', array( $this, 'handle_import' ) );
+
+		// Test connection uses admin-ajax.
+		add_action( 'wp_ajax_mettranslate_test_connection', array( $this, 'handle_test_connection' ) );
 	}
 
 	/**
@@ -85,6 +88,21 @@ class MetTranslate_Admin {
 			array(),
 			METTRANSLATE_VERSION,
 			true
+		);
+
+		wp_localize_script(
+			'mettranslate-admin',
+			'MetTranslate',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'mettranslate_test_connection' ),
+				'i18n'    => array(
+					'testing'   => __( 'Testing…', 'mettranslate' ),
+					'connected' => __( 'Connected', 'mettranslate' ),
+					'failed'    => __( 'Failed', 'mettranslate' ),
+					'network'   => __( 'Could not reach the server. Try again.', 'mettranslate' ),
+				),
+			)
 		);
 	}
 
@@ -230,5 +248,50 @@ class MetTranslate_Admin {
 
 		wp_safe_redirect( add_query_arg( 'mtwp_notice', 'import_ok', $redirect ) );
 		exit;
+	}
+
+	/**
+	 * AJAX: run one short live translation to prove the Gemini connection.
+	 *
+	 * Uses the saved API key (the user saves first, then tests). Returns the
+	 * English sample and its Malay translation on success, or the error.
+	 *
+	 * @return void
+	 */
+	public function handle_test_connection() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'mettranslate' ) ), 403 );
+		}
+		check_ajax_referer( 'mettranslate_test_connection', 'nonce' );
+
+		$api_key = trim( (string) MetTranslate_Settings::get( 'api_key' ) );
+		if ( '' === $api_key ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'no_api_key',
+					'message' => __( 'Save an API key first, then test.', 'mettranslate' ),
+				)
+			);
+		}
+
+		$sample_en = 'Our team is here to help you get started.';
+		$result    = MetTranslate_Gemini::translate( $sample_en );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error(
+				array(
+					'code'    => $result->get_error_code(),
+					'message' => $result->get_error_message(),
+				)
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'model'     => MetTranslate_Settings::get( 'model' ),
+				'sample_en' => $sample_en,
+				'sample_bm' => $result,
+			)
+		);
 	}
 }

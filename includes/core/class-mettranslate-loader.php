@@ -45,12 +45,15 @@ class MetTranslate_Loader {
 	private function load_dependencies() {
 		require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-settings.php';
 
+		// Gemini client. Static utility invoked programmatically (admin test
+		// connection now, editor meta box in Phase 3), so no init hook needed.
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-gemini.php';
+
 		if ( is_admin() ) {
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-admin.php';
 		}
 
 		// Later phases add require_once lines here, for example:
-		// require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-gemini.php';
 		// require_once METTRANSLATE_PATH . 'includes/frontend/class-mettranslate-toggle.php';
 	}
 

@@ -61,11 +61,12 @@ $models = array(
 	<hr class="mtwp-divider" />
 
 	<div class="mtwp-field">
-		<button type="button" class="button button-secondary" disabled>
+		<button type="button" class="button button-secondary" id="mtwp-test-connection">
 			<?php esc_html_e( 'Test connection', 'mettranslate' ); ?>
 		</button>
 		<p class="mtwp-help">
-			<?php esc_html_e( 'Live connection testing is added in the next build phase.', 'mettranslate' ); ?>
+			<?php esc_html_e( 'Sends one short test translation using your saved key. Save your key first.', 'mettranslate' ); ?>
 		</p>
+		<div id="mtwp-test-result" class="mtwp-test-result" aria-live="polite"></div>
 	</div>
 </div>
