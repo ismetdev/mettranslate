@@ -1,0 +1,52 @@
+/**
+ * MetTranslate editor meta box styles.
+ *
+ * Self contained. The settings-page stylesheet (admin.css) is not loaded on
+ * the post editor, so the few shared looks (badges) are redefined here with
+ * the same colours.
+ */
+
+.mtwp-box {
+	font-size: 13px;
+	line-height: 1.5;
+}
+.mtwp-box p {
+	margin: 0 0 10px;
+}
+.mtwp-box-note,
+.mtwp-box-hint,
+.mtwp-box-sub {
+	color: #646970;
+	font-size: 12px;
+}
+.mtwp-box-hint {
+	margin-top: 8px;
+}
+.mtwp-box-error {
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.mtwp-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.mtwp-badge.is-good {
+	background: #edf7f0;
+	color: #0a7c42;
+}
+.mtwp-badge.is-bad {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+#mtwp-box-translate {
+	width: 100%;
+	justify-content: center;
+}
+#mtwp-box-translate[disabled] {
+	cursor: progress;
+}

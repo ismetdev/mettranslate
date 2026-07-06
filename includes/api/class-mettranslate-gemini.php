@@ -58,7 +58,8 @@ class MetTranslate_Gemini {
 	 *
 	 * @param string $english_text Source text to translate.
 	 * @param array  $overrides    Optional overrides: api_key, model,
-	 *                             writing_rules, target_lang.
+	 *                             writing_rules, target_lang, max_output_tokens,
+	 *                             timeout.
 	 * @return string|WP_Error Translated text, or WP_Error on failure.
 	 */
 	public static function translate( $english_text, $overrides = array() ) {
@@ -66,6 +67,8 @@ class MetTranslate_Gemini {
 		$model         = isset( $overrides['model'] ) ? $overrides['model'] : MetTranslate_Settings::get( 'model' );
 		$writing_rules = isset( $overrides['writing_rules'] ) ? $overrides['writing_rules'] : MetTranslate_Settings::get( 'writing_rules' );
 		$target_lang   = isset( $overrides['target_lang'] ) ? $overrides['target_lang'] : MetTranslate_Settings::get( 'target_lang' );
+		$max_tokens    = isset( $overrides['max_output_tokens'] ) ? (int) $overrides['max_output_tokens'] : 2048;
+		$timeout       = isset( $overrides['timeout'] ) ? (int) $overrides['timeout'] : self::TIMEOUT;
 
 		$api_key = is_string( $api_key ) ? trim( $api_key ) : '';
 		if ( '' === $api_key ) {
@@ -97,11 +100,11 @@ class MetTranslate_Gemini {
 			),
 			'generationConfig'  => array(
 				'temperature'     => 0.2,
-				'maxOutputTokens' => 2048,
+				'maxOutputTokens' => $max_tokens > 0 ? $max_tokens : 2048,
 			),
 		);
 
-		$decoded = self::request_with_backoff( $model, $body, $api_key );
+		$decoded = self::request_with_backoff( $model, $body, $api_key, $timeout );
 		if ( is_wp_error( $decoded ) ) {
 			return $decoded;
 		}
@@ -138,13 +141,14 @@ class MetTranslate_Gemini {
 	 * @param string $model   Model id.
 	 * @param array  $body    Request body (will be JSON-encoded).
 	 * @param string $api_key API key (sent as x-goog-api-key header).
+	 * @param int    $timeout Request timeout in seconds.
 	 * @return array|WP_Error Decoded JSON body, or WP_Error.
 	 */
-	private static function request_with_backoff( $model, $body, $api_key ) {
+	private static function request_with_backoff( $model, $body, $api_key, $timeout = self::TIMEOUT ) {
 		$url = self::API_BASE . rawurlencode( $model ) . ':generateContent';
 
 		$args = array(
-			'timeout' => self::TIMEOUT,
+			'timeout' => $timeout > 0 ? $timeout : self::TIMEOUT,
 			'headers' => array(
 				'Content-Type'    => 'application/json',
 				'x-goog-api-key'  => $api_key,

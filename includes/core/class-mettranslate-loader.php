@@ -51,6 +51,7 @@ class MetTranslate_Loader {
 
 		if ( is_admin() ) {
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-admin.php';
+			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-metabox.php';
 		}
 
 		// Later phases add require_once lines here, for example:
@@ -65,6 +66,9 @@ class MetTranslate_Loader {
 	private function init_admin() {
 		$admin = new MetTranslate_Admin();
 		$admin->init();
+
+		$metabox = new MetTranslate_Metabox();
+		$metabox->init();
 	}
 
 	/**
