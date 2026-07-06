@@ -49,9 +49,9 @@ mettranslate/
 - [x] **Phase 0** — Skeleton, activation/deactivation, default settings, Git foundation
 - [x] **Phase 1** — Tabbed settings page: Dashboard, General, Translation Rules, Gemini API, Import/Export, Help/About
 - [x] **Phase 2** — Gemini API client with error handling
-- [ ] **Phase 3** — Editor meta box + create linked BM draft
-- [ ] **Phase 4** — Front-end language toggle + hreflang
-- [ ] **Phase 5** — GitHub Actions FTP deploy + Git Updater
+- [x] **Phase 3** — Editor meta box + create linked BM draft
+- [x] **Phase 4** — Front-end floating language switch (live preview) + hreflang
+- [x] **Phase 5** — GitHub self-updates (Plugin Update Checker) + release workflow + uninstall cleanup
 
 ## Development
 
