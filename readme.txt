@@ -4,7 +4,7 @@ Tags: translation, gemini, hreflang, multilingual, seo
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 
 == Changelog ==
 
+= 0.5.1 =
+
+* Rewrote the project README for public release.
+
 = 0.5.0 =
 
 * Self updates from GitHub through the bundled update checker.
@@ -74,6 +78,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.5.1 =
+
+Documentation update for the public release.
 
 = 0.5.0 =
 
