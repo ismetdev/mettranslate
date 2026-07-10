@@ -1,6 +1,6 @@
 === MetTranslate WP ===
 Contributors: ismetdev
-Tags: translation, gemini, hreflang, multilingual, seo
+Tags: translation, gemini, claude, groq, hreflang, multilingual, seo
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
@@ -8,38 +8,45 @@ Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Translate English blog posts to Bahasa Melayu Malaysia with the Gemini API, saved as a separate SEO friendly linked post.
+Translate posts between English and Bahasa Melayu Malaysia with your choice of AI engine, one post or in bulk, saved as separate SEO friendly linked posts.
 
 == Description ==
 
-MetTranslate WP translates an English blog post into Bahasa Melayu Malaysia using the Google Gemini API. The Malay version is saved as its own WordPress post with its own URL, linked to the English original with post meta and hreflang, so it can rank on its own in search.
+MetTranslate WP translates WordPress posts between English and Bahasa Melayu Malaysia. Each translation is saved as its own post with its own URL, linked to the original with post meta and hreflang, so each language version can rank on its own in search.
+
+Choose your engine: Google Gemini, Anthropic Claude, Groq, or a Mock test engine. Each keeps its own API key and model, and you can switch at any time.
 
 Features:
 
-* Live Gemini API client with editable house style writing rules and error handling.
-* Editor meta box that creates a linked Malay draft with one click, copying categories, tags, featured image, and excerpt.
+* Engine selector: Gemini, Claude, Groq, or Mock, each with its own key and model.
+* Editable house style writing rules sent to the model on every request, with separate rules for each direction.
+* Editor meta box that creates a linked Malay draft from an English post with one click, copying categories, tags, featured image, and excerpt.
+* Bulk translation of existing Malay posts into English, with one button, a live progress bar, resume after interruption, and no duplicates.
+* Review workflow: a list of translations waiting for a check, and a two column review page with the original read only and the translation editable.
 * Reciprocal hreflang tags on both posts for search engines.
 * A floating language switch on single posts, with a live preview and settings in the dashboard.
 * Self updates from GitHub, so new versions appear on the Plugins screen.
-
-The four Yoast SEO fields on the Malay post are left empty for manual completion.
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/mettranslate` directory, or install the zip through the Plugins screen.
 2. Activate the plugin through the Plugins screen in WordPress.
-3. Open MetTranslate in the admin menu, then the Gemini API tab, and save a free Gemini API key from Google AI Studio.
-4. Configure the writing rules and the language switch to taste.
+3. Open MetTranslate in the admin menu, then the Translation Engine tab, choose an engine, and save its API key.
+4. Configure the writing rules, the Malay tag for bulk detection, and the language switch to taste.
 
 == Frequently Asked Questions ==
 
-= Do I need a paid Gemini plan? =
+= Which engines can I use? =
 
-No. The free tier from Google AI Studio is enough for a blog. Keep billing disabled on the API project to stay on the free tier.
+Gemini, Claude, Groq, or Mock. Gemini and Groq have free tiers subject to each provider's limits. Claude needs a paid Anthropic API key, which is separate from a Claude Pro subscription. Mock returns stub text with no key, so you can test the whole flow before spending any quota.
 
-= Does it change my English post? =
+= Do I need a paid plan? =
 
-No. The Malay translation is saved as a separate post. The English original is not changed.
+Not necessarily. Gemini and Groq offer free tiers, though each has usage limits. If you translate a large backlog at once you may hit a free limit, in which case the bulk run stops cleanly and resumes where it left off the next time you click. For no limits, add billing to your provider.
+
+= Does it change my original post? =
+
+No. The translation is saved as a separate post. In bulk translation the Malay original keeps its URL and becomes the translation of the new English post. The original text is not rewritten.
 
 = Will deleting the plugin remove my translated posts? =
 
