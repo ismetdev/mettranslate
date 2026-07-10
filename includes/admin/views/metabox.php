@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php elseif ( ! $has_key ) : ?>
 
 	<p class="mtwp-box-note">
-		<?php esc_html_e( 'Add a Gemini API key to start translating.', 'mettranslate' ); ?>
+		<?php esc_html_e( 'Add an API key for your translation engine to start translating.', 'mettranslate' ); ?>
 		<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Open settings', 'mettranslate' ); ?></a>
 	</p>
 

@@ -39,6 +39,12 @@ class MetTranslate_Settings {
 	const META_IS_TRANSLATION = '_mettranslate_is_translation';
 
 	/**
+	 * Review flag set on English posts created by the bulk Malay -> English
+	 * flow. 1 = needs review; cleared when reviewed/published in Phase 5.
+	 */
+	const META_NEEDS_REVIEW = '_mettranslate_needs_review';
+
+	/**
 	 * Return the default settings structure.
 	 *
 	 * @return array
@@ -47,9 +53,30 @@ class MetTranslate_Settings {
 		return array(
 			'enabled'                => 1,
 			'target_lang'            => 'Bahasa Melayu Malaysia',
-			'model'                  => 'gemini-flash-latest',
+
+			// Active translation engine: gemini | claude | groq | mock.
+			'engine'                 => 'gemini',
+
+			// Gemini (kept as api_key/model for backward compatibility).
+			'model'                  => 'gemini-2.0-flash-lite',
 			'api_key'                => '',
+
+			// Anthropic Claude (separate API account from Claude Pro).
+			'claude_api_key'         => '',
+			'claude_model'           => 'claude-haiku-4-5-20251001',
+
+			// Groq (free tier, OpenAI-compatible).
+			'groq_api_key'           => '',
+			'groq_model'             => 'llama-3.3-70b-versatile',
 			'writing_rules'          => "No em dash.\nNot verbose.\nSimple corporate English tone, carried into Malay.\nNo bombastic words.\nUse fewer adjectives.",
+
+			// Reverse-direction rules, used by the bulk Malay -> English flow.
+			'writing_rules_ms_en'    => "No em dash.\nNot verbose.\nSimple corporate English tone.\nNo bombastic words.\nUse fewer adjectives.",
+
+			// Tag term ID that marks a post as Malay, for bulk detection.
+			// 0 = not set. Stored as an ID so renaming the tag never breaks it.
+			'malay_tag_id'           => 0,
+
 			'meta_desc_max'          => 150,
 
 			// Front-end language switch.
@@ -97,6 +124,81 @@ class MetTranslate_Settings {
 	}
 
 	/**
+	 * Allowed engine keys.
+	 *
+	 * @return string[]
+	 */
+	public static function engines() {
+		return array( 'gemini', 'claude', 'groq', 'mock' );
+	}
+
+	/**
+	 * The active engine, validated against the allowed list.
+	 *
+	 * @return string
+	 */
+	public static function get_engine() {
+		$engine = self::get( 'engine', 'gemini' );
+		return in_array( $engine, self::engines(), true ) ? $engine : 'gemini';
+	}
+
+	/**
+	 * API key for an engine (Gemini reuses the legacy api_key setting).
+	 *
+	 * @param string|null $engine Engine key, or the active one.
+	 * @return string
+	 */
+	public static function engine_api_key( $engine = null ) {
+		$engine = $engine ? $engine : self::get_engine();
+		switch ( $engine ) {
+			case 'claude':
+				return (string) self::get( 'claude_api_key' );
+			case 'groq':
+				return (string) self::get( 'groq_api_key' );
+			case 'mock':
+				return 'mock';
+			case 'gemini':
+			default:
+				return (string) self::get( 'api_key' );
+		}
+	}
+
+	/**
+	 * Model id for an engine (Gemini reuses the legacy model setting).
+	 *
+	 * @param string|null $engine Engine key, or the active one.
+	 * @return string
+	 */
+	public static function engine_model( $engine = null ) {
+		$engine = $engine ? $engine : self::get_engine();
+		switch ( $engine ) {
+			case 'claude':
+				return (string) self::get( 'claude_model' );
+			case 'groq':
+				return (string) self::get( 'groq_model' );
+			case 'mock':
+				return 'mock';
+			case 'gemini':
+			default:
+				return (string) self::get( 'model' );
+		}
+	}
+
+	/**
+	 * Whether the engine is usable: mock always is; others need a key.
+	 *
+	 * @param string|null $engine Engine key, or the active one.
+	 * @return bool
+	 */
+	public static function engine_has_key( $engine = null ) {
+		$engine = $engine ? $engine : self::get_engine();
+		if ( 'mock' === $engine ) {
+			return true;
+		}
+		return '' !== trim( self::engine_api_key( $engine ) );
+	}
+
+	/**
 	 * Tab definitions. Order here is the order rendered.
 	 * 'view' is the partial filename (without .php) in admin/views/.
 	 *
@@ -125,7 +227,7 @@ class MetTranslate_Settings {
 				'icon'  => 'dashicons-flag',
 			),
 			'api'           => array(
-				'label' => __( 'Gemini API', 'mettranslate' ),
+				'label' => __( 'Translation Engine', 'mettranslate' ),
 				'view'  => 'tab-api',
 				'icon'  => 'dashicons-admin-network',
 			),
@@ -188,8 +290,32 @@ class MetTranslate_Settings {
 			$out['target_lang'] = sanitize_text_field( $input['target_lang'] );
 		}
 
-		if ( isset( $input['model'] ) ) {
+		if ( isset( $input['engine'] ) ) {
+			$engine        = sanitize_key( $input['engine'] );
+			$out['engine'] = in_array( $engine, self::engines(), true ) ? $engine : 'gemini';
+		}
+
+		// A non-empty custom model ID overrides the Gemini dropdown, so a renamed
+		// model can be entered without a code change. Clearing it falls back to
+		// the dropdown selection.
+		if ( isset( $input['model_custom'] ) && '' !== trim( (string) $input['model_custom'] ) ) {
+			$out['model'] = sanitize_text_field( $input['model_custom'] );
+		} elseif ( isset( $input['model'] ) ) {
 			$out['model'] = sanitize_text_field( $input['model'] );
+		}
+
+		// Per-engine keys are opaque: trim only. Models are plain identifiers.
+		if ( isset( $input['claude_api_key'] ) ) {
+			$out['claude_api_key'] = trim( wp_unslash( $input['claude_api_key'] ) );
+		}
+		if ( isset( $input['claude_model'] ) ) {
+			$out['claude_model'] = sanitize_text_field( $input['claude_model'] );
+		}
+		if ( isset( $input['groq_api_key'] ) ) {
+			$out['groq_api_key'] = trim( wp_unslash( $input['groq_api_key'] ) );
+		}
+		if ( isset( $input['groq_model'] ) ) {
+			$out['groq_model'] = sanitize_text_field( $input['groq_model'] );
 		}
 
 		if ( isset( $input['api_key'] ) ) {
@@ -200,6 +326,16 @@ class MetTranslate_Settings {
 
 		if ( isset( $input['writing_rules'] ) ) {
 			$out['writing_rules'] = sanitize_textarea_field( $input['writing_rules'] );
+		}
+
+		if ( isset( $input['writing_rules_ms_en'] ) ) {
+			$out['writing_rules_ms_en'] = sanitize_textarea_field( $input['writing_rules_ms_en'] );
+		}
+
+		if ( isset( $input['malay_tag_id'] ) ) {
+			$tag_id = absint( $input['malay_tag_id'] );
+			// Keep only a real, existing post tag; anything else resets to unset.
+			$out['malay_tag_id'] = ( $tag_id && term_exists( $tag_id, 'post_tag' ) ) ? $tag_id : 0;
 		}
 
 		if ( isset( $input['meta_desc_max'] ) ) {

@@ -18,16 +18,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 class MetTranslate_Admin {
 
 	/**
-	 * Admin page slug.
+	 * Admin page slug (the Settings submenu, and the parent menu slug).
 	 */
 	const PAGE_SLUG = 'mettranslate';
 
 	/**
-	 * Hook suffix returned by add_menu_page, used to scope asset loading.
+	 * Bulk Translation submenu slug.
+	 */
+	const BULK_PAGE_SLUG = 'mettranslate-bulk';
+
+	/**
+	 * Nonce action prefix for opening a post's review page.
+	 */
+	const REVIEW_NONCE = 'mettranslate_view';
+
+	/**
+	 * Nonce action prefix for deleting + un-pairing a translation.
+	 */
+	const UNPAIR_NONCE = 'mettranslate_unpair';
+
+	/**
+	 * Hook suffix for the Settings page, used to scope asset loading.
 	 *
 	 * @var string
 	 */
 	private $hook_suffix = '';
+
+	/**
+	 * Hook suffix for the Bulk Translation page, used to scope asset loading.
+	 *
+	 * @var string
+	 */
+	private $bulk_hook_suffix = '';
 
 	/**
 	 * Wire hooks.
@@ -45,10 +67,21 @@ class MetTranslate_Admin {
 
 		// Test connection uses admin-ajax.
 		add_action( 'wp_ajax_mettranslate_test_connection', array( $this, 'handle_test_connection' ) );
+
+		// Review page Save / Publish.
+		add_action( 'admin_post_mettranslate_review_save', array( $this, 'handle_review_save' ) );
+
+		// Delete + un-pair a translation from the review list.
+		add_action( 'admin_post_mettranslate_unpair', array( $this, 'handle_unpair' ) );
 	}
 
 	/**
-	 * Register the top-level admin menu.
+	 * Register the top-level admin menu with two submenus.
+	 *
+	 * The parent uses the existing settings slug, so re-adding it as the first
+	 * submenu simply relabels that default entry to "Settings" without changing
+	 * its URL. Bulk Translation is a second submenu. WordPress handles the
+	 * active/inactive submenu highlighting automatically.
 	 *
 	 * @return void
 	 */
@@ -62,6 +95,26 @@ class MetTranslate_Admin {
 			'dashicons-translation',
 			81
 		);
+
+		// Relabel the auto-created first submenu to "Settings" (same slug/URL).
+		add_submenu_page(
+			self::PAGE_SLUG,
+			__( 'Settings', 'mettranslate' ),
+			__( 'Settings', 'mettranslate' ),
+			'manage_options',
+			self::PAGE_SLUG,
+			array( $this, 'render_page' )
+		);
+
+		// Bulk Translation page (empty shell in Phase 1).
+		$this->bulk_hook_suffix = add_submenu_page(
+			self::PAGE_SLUG,
+			__( 'Bulk Translation', 'mettranslate' ),
+			__( 'Bulk Translation', 'mettranslate' ),
+			'manage_options',
+			self::BULK_PAGE_SLUG,
+			array( $this, 'render_bulk_page' )
+		);
 	}
 
 	/**
@@ -71,16 +124,75 @@ class MetTranslate_Admin {
 	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
-		if ( $hook !== $this->hook_suffix ) {
+		$is_settings = ( $hook === $this->hook_suffix );
+		$is_bulk     = ( '' !== $this->bulk_hook_suffix && $hook === $this->bulk_hook_suffix );
+
+		if ( ! $is_settings && ! $is_bulk ) {
 			return;
 		}
 
+		// Shared admin styling (wrap, header, panels) on both pages.
 		wp_enqueue_style(
 			'mettranslate-admin',
 			METTRANSLATE_URL . 'assets/css/admin.css',
 			array(),
 			METTRANSLATE_VERSION
 		);
+
+		// Bulk Translation page: its own progress styling and runner script.
+		if ( $is_bulk ) {
+			wp_enqueue_style(
+				'mettranslate-progress',
+				METTRANSLATE_URL . 'assets/css/progress.css',
+				array(),
+				METTRANSLATE_VERSION
+			);
+			wp_enqueue_style(
+				'mettranslate-bulk',
+				METTRANSLATE_URL . 'assets/css/bulk.css',
+				array( 'mettranslate-admin', 'mettranslate-progress' ),
+				METTRANSLATE_VERSION
+			);
+			wp_enqueue_script(
+				'mettranslate-bulk',
+				METTRANSLATE_URL . 'assets/js/bulk.js',
+				array(),
+				METTRANSLATE_VERSION,
+				true
+			);
+			wp_localize_script(
+				'mettranslate-bulk',
+				'MetTranslateBulk',
+				array(
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( MetTranslate_Bulk::NONCE_ACTION ),
+					'actions' => array(
+						'start'  => MetTranslate_Bulk::AJAX_START,
+						'step'   => MetTranslate_Bulk::AJAX_STEP,
+						'status' => MetTranslate_Bulk::AJAX_STATUS,
+						'clear'  => MetTranslate_Bulk::AJAX_CLEAR,
+					),
+					'i18n'    => array(
+						'starting'   => __( 'Starting…', 'mettranslate' ),
+						/* translators: 1: processed count, 2: total count. */
+						'progress'   => __( 'Translating %1 of %2…', 'mettranslate' ),
+						/* translators: 1: created count, 2: total count. */
+						'complete'   => __( 'Done. Created %1 English post(s) from %2 found.', 'mettranslate' ),
+						/* translators: 1: error count. */
+						'withErrors' => __( '%1 skipped or failed.', 'mettranslate' ),
+						'nothing'    => __( 'No unpaired Malay posts found.', 'mettranslate' ),
+						'clear'      => __( 'Clear', 'mettranslate' ),
+						'error'      => __( 'Something went wrong.', 'mettranslate' ),
+						'network'    => __( 'Could not reach the server. Try again.', 'mettranslate' ),
+					),
+				)
+			);
+		}
+
+		// The remaining assets below belong to the Settings page only.
+		if ( ! $is_settings ) {
+			return;
+		}
 
 		wp_enqueue_script(
 			'mettranslate-admin',
@@ -229,6 +341,223 @@ class MetTranslate_Admin {
 	}
 
 	/**
+	 * Build the URL that opens a post's dedicated review page.
+	 *
+	 * @param int $post_id English post ID.
+	 * @return string
+	 */
+	public static function review_url( $post_id ) {
+		return add_query_arg(
+			array(
+				'page'       => self::BULK_PAGE_SLUG,
+				'mtwp_view'  => (int) $post_id,
+				'_mtwpnonce' => wp_create_nonce( self::REVIEW_NONCE . '_' . (int) $post_id ),
+			),
+			admin_url( 'admin.php' )
+		);
+	}
+
+	/**
+	 * URL of the Bulk Translation list (no review post).
+	 *
+	 * @return string
+	 */
+	public static function bulk_list_url() {
+		return add_query_arg( 'page', self::BULK_PAGE_SLUG, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Nonced URL that deletes an English post and un-pairs its Malay original.
+	 *
+	 * @param int $post_id English post ID.
+	 * @return string
+	 */
+	public static function unpair_url( $post_id ) {
+		$url = add_query_arg(
+			array(
+				'action' => 'mettranslate_unpair',
+				'post'   => (int) $post_id,
+			),
+			admin_url( 'admin-post.php' )
+		);
+		return wp_nonce_url( $url, self::UNPAIR_NONCE . '_' . (int) $post_id );
+	}
+
+	/**
+	 * Render the Bulk Translation page: either the run controls + review list,
+	 * or the dedicated review page for a single post when one is requested.
+	 *
+	 * @return void
+	 */
+	public function render_bulk_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$view_id = isset( $_GET['mtwp_view'] ) ? (int) $_GET['mtwp_view'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce checked in render_review().
+
+		echo '<div class="mtwp-wrap">';
+
+		// Reuse the branded header for a consistent look.
+		require METTRANSLATE_PATH . 'includes/admin/views/header.php';
+
+		echo '<div class="mtwp-body">';
+		if ( $view_id ) {
+			$this->render_review( $view_id );
+		} else {
+			$settings = MetTranslate_Settings::get_all();
+			require METTRANSLATE_PATH . 'includes/admin/views/bulk.php';
+			$this->render_review_list();
+		}
+		echo '</div>'; // .mtwp-body
+
+		echo '</div>'; // .mtwp-wrap
+	}
+
+	/**
+	 * Render the review list table below the run controls.
+	 *
+	 * @return void
+	 */
+	private function render_review_list() {
+		require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-review-list.php';
+
+		$table = new MetTranslate_Review_List_Table();
+		$table->prepare_items();
+
+		echo '<div class="mtwp-panel">';
+
+		// Notices after a review-page action.
+		$done = isset( $_GET['mtwp_review_done'] ) ? sanitize_key( wp_unslash( $_GET['mtwp_review_done'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice.
+		if ( 'published' === $done ) {
+			echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Translation reviewed and finalised.', 'mettranslate' ) . '</p></div>';
+		} elseif ( 'unpaired' === $done ) {
+			echo '<div class="notice notice-success inline"><p>' . esc_html__( 'English post moved to Trash and its Malay original un-paired. The Malay post can be translated again.', 'mettranslate' ) . '</p></div>';
+		}
+
+		echo '<h2 class="mtwp-panel-title">' . esc_html__( 'Waiting for review', 'mettranslate' ) . '</h2>';
+		echo '<p class="mtwp-panel-desc">' . esc_html__( 'English posts created by Bulk Translation that still need a human review.', 'mettranslate' ) . '</p>';
+		echo '<form method="get">';
+		echo '<input type="hidden" name="page" value="' . esc_attr( self::BULK_PAGE_SLUG ) . '" />';
+		$table->display();
+		echo '</form>';
+		echo '</div>';
+	}
+
+	/**
+	 * Render the dedicated review page for one English post.
+	 *
+	 * Phase 4 loads the post and its Malay pair to prove routing; Phase 5 turns
+	 * this into the editable two-column workspace.
+	 *
+	 * @param int $view_id English post ID.
+	 * @return void
+	 */
+	private function render_review( $view_id ) {
+		$nonce = isset( $_GET['_mtwpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_mtwpnonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, self::REVIEW_NONCE . '_' . $view_id ) ) {
+			echo '<div class="mtwp-panel"><p>' . esc_html__( 'This review link has expired. Open it again from the list.', 'mettranslate' ) . '</p>';
+			echo '<p><a href="' . esc_url( self::bulk_list_url() ) . '">' . esc_html__( '← Back to Bulk Translation', 'mettranslate' ) . '</a></p></div>';
+			return;
+		}
+
+		$english = get_post( $view_id );
+		if ( ! $english || 'post' !== $english->post_type ) {
+			echo '<div class="mtwp-panel"><p>' . esc_html__( 'That post could not be found.', 'mettranslate' ) . '</p>';
+			echo '<p><a href="' . esc_url( self::bulk_list_url() ) . '">' . esc_html__( '← Back to Bulk Translation', 'mettranslate' ) . '</a></p></div>';
+			return;
+		}
+
+		$malay_id = (int) get_post_meta( $view_id, MetTranslate_Settings::META_TRANSLATION_ID, true );
+		$malay    = $malay_id ? get_post( $malay_id ) : null;
+
+		require METTRANSLATE_PATH . 'includes/admin/views/review.php';
+	}
+
+	/**
+	 * admin-post: save (and optionally publish/finalise) a reviewed English post.
+	 *
+	 * Save keeps the review flag so the row stays in the list; Publish clears the
+	 * flag so the post leaves the review list. The post is already public either
+	 * way, so this only edits its content and the review flag.
+	 *
+	 * @return void
+	 */
+	public function handle_review_save() {
+		$post_id = isset( $_POST['post_id'] ) ? (int) $_POST['post_id'] : 0;
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'mettranslate' ) );
+		}
+		check_admin_referer( self::REVIEW_NONCE . '_' . $post_id );
+
+		$post = get_post( $post_id );
+		if ( ! $post || 'post' !== $post->post_type ) {
+			wp_safe_redirect( self::bulk_list_url() );
+			exit;
+		}
+
+		$title   = isset( $_POST['mtwp_title'] ) ? sanitize_text_field( wp_unslash( $_POST['mtwp_title'] ) ) : '';
+		$content = isset( $_POST['mtwp_content'] ) ? wp_kses_post( wp_unslash( $_POST['mtwp_content'] ) ) : '';
+		$excerpt = isset( $_POST['mtwp_excerpt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mtwp_excerpt'] ) ) : '';
+
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $post_id,
+					'post_title'   => $title,
+					'post_content' => $content,
+					'post_excerpt' => $excerpt,
+				)
+			)
+		);
+
+		// Publish = reviewed and final: clear the flag so it leaves the list.
+		if ( isset( $_POST['publish'] ) ) {
+			delete_post_meta( $post_id, MetTranslate_Settings::META_NEEDS_REVIEW );
+			wp_safe_redirect( add_query_arg( 'mtwp_review_done', 'published', self::bulk_list_url() ) );
+			exit;
+		}
+
+		// Save = keep reviewing: return to the review page with a saved notice.
+		wp_safe_redirect( add_query_arg( 'mtwp_saved', '1', self::review_url( $post_id ) ) );
+		exit;
+	}
+
+	/**
+	 * admin-post: delete an English post and un-pair its Malay original.
+	 *
+	 * Trashes the English post (reversible) and clears the translation meta on
+	 * the Malay original, so the Malay post returns to the unpaired pool and can
+	 * be translated again. Useful for clearing test/mock runs and for undoing a
+	 * bad pairing.
+	 *
+	 * @return void
+	 */
+	public function handle_unpair() {
+		$english_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
+
+		if ( ! current_user_can( 'delete_post', $english_id ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'mettranslate' ) );
+		}
+		check_admin_referer( self::UNPAIR_NONCE . '_' . $english_id );
+
+		$post = get_post( $english_id );
+		if ( $post && 'post' === $post->post_type ) {
+			$malay_id = (int) get_post_meta( $english_id, MetTranslate_Settings::META_TRANSLATION_ID, true );
+			if ( $malay_id ) {
+				delete_post_meta( $malay_id, MetTranslate_Settings::META_IS_TRANSLATION );
+				delete_post_meta( $malay_id, MetTranslate_Settings::META_SOURCE_ID );
+				delete_post_meta( $malay_id, MetTranslate_Settings::META_LANG );
+			}
+			wp_trash_post( $english_id );
+		}
+
+		wp_safe_redirect( add_query_arg( 'mtwp_review_done', 'unpaired', self::bulk_list_url() ) );
+		exit;
+	}
+
+	/**
 	 * Export current settings as a downloadable JSON file.
 	 *
 	 * @return void
@@ -299,10 +628,11 @@ class MetTranslate_Admin {
 	}
 
 	/**
-	 * AJAX: run one short live translation to prove the Gemini connection.
+	 * AJAX: run one short live translation to prove the selected engine works.
 	 *
-	 * Uses the saved API key (the user saves first, then tests). Returns the
-	 * English sample and its Malay translation on success, or the error.
+	 * Uses the saved key for the active engine (the user saves first, then
+	 * tests). Returns the English sample and its translation on success, or the
+	 * error.
 	 *
 	 * @return void
 	 */
@@ -312,18 +642,18 @@ class MetTranslate_Admin {
 		}
 		check_ajax_referer( 'mettranslate_test_connection', 'nonce' );
 
-		$api_key = trim( (string) MetTranslate_Settings::get( 'api_key' ) );
-		if ( '' === $api_key ) {
+		$engine = MetTranslate_Settings::get_engine();
+		if ( ! MetTranslate_Settings::engine_has_key( $engine ) ) {
 			wp_send_json_error(
 				array(
 					'code'    => 'no_api_key',
-					'message' => __( 'Save an API key first, then test.', 'mettranslate' ),
+					'message' => __( 'Save an API key for the selected engine first, then test.', 'mettranslate' ),
 				)
 			);
 		}
 
 		$sample_en = 'Our team is here to help you get started.';
-		$result    = MetTranslate_Gemini::translate( $sample_en );
+		$result    = MetTranslate_Engine::translate( $sample_en );
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error(
@@ -334,9 +664,10 @@ class MetTranslate_Admin {
 			);
 		}
 
+		$model = MetTranslate_Settings::engine_model( $engine );
 		wp_send_json_success(
 			array(
-				'model'     => MetTranslate_Settings::get( 'model' ),
+				'model'     => trim( MetTranslate_Engine::label( $engine ) . ( $model && 'mock' !== $model ? ' · ' . $model : '' ) ),
 				'sample_en' => $sample_en,
 				'sample_bm' => $result,
 			)

@@ -43,13 +43,20 @@ class MetTranslate_Loader {
 	private function load_dependencies() {
 		require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-settings.php';
 
-		// Gemini client. Static utility invoked programmatically (admin test
-		// connection now, editor meta box in Phase 3), so no init hook needed.
+		// Translation engines. Static utilities invoked programmatically (admin
+		// test connection, editor meta box, bulk flow), so no init hook needed.
+		// The dispatcher routes to the selected provider adapter.
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-http.php';
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-engine.php';
 		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-gemini.php';
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-claude.php';
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-groq.php';
+		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-mock.php';
 
 		if ( is_admin() ) {
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-admin.php';
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-metabox.php';
+			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-bulk.php';
 		} else {
 			require_once METTRANSLATE_PATH . 'includes/frontend/class-mettranslate-frontend.php';
 		}
@@ -66,6 +73,9 @@ class MetTranslate_Loader {
 
 		$metabox = new MetTranslate_Metabox();
 		$metabox->init();
+
+		$bulk = new MetTranslate_Bulk();
+		$bulk->init();
 	}
 
 	/**

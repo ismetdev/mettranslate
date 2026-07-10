@@ -12,6 +12,20 @@
 	var cfg = window.MetTranslate || {};
 	var i18n = cfg.i18n || {};
 
+	// Show only the field group for the selected engine.
+	var engineSelect = document.getElementById( 'mtwp-engine' );
+	if ( engineSelect ) {
+		var groups = document.querySelectorAll( '.mtwp-engine-fields' );
+		var syncEngine = function () {
+			var value = engineSelect.value;
+			groups.forEach( function ( group ) {
+				group.hidden = ( group.getAttribute( 'data-engine' ) !== value );
+			} );
+		};
+		engineSelect.addEventListener( 'change', syncEngine );
+		syncEngine();
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		var btn = event.target.closest( '.mtwp-toggle-visibility' );
 		if ( ! btn ) {

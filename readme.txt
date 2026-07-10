@@ -4,7 +4,7 @@ Tags: translation, gemini, hreflang, multilingual, seo
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,24 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 
 == Changelog ==
 
+= 0.7.0 =
+
+* Translation engine selector: choose Google Gemini, Anthropic Claude, Groq, or a Mock test engine on the new Translation Engine tab. Each engine keeps its own API key and model, and switching is instant.
+* Groq adds a free-tier engine that follows the writing rules; Mock returns stub text so the whole flow can be verified with no API or cost.
+* Added stable Gemini model choices and a custom model ID field, so a renamed model never needs a code change.
+* Bulk review list gains a Delete and unpair action that trashes an English post and frees its Malay original to be translated again.
+* Dashboard now shows the active engine and its key status.
+
+= 0.6.0 =
+
+* Bulk Translation: translate existing Malay posts into English in one run. English becomes the canonical version and the Malay post becomes its translation.
+* Detect Malay posts by a tag chosen in Settings (stored as a term ID). Skip posts already paired, so re-runs never duplicate.
+* One button drives a chunked, resumable run with a live progress bar, a run-lock against overlaps, and a completion notice. Progress survives a page reload.
+* Review list built on the core list table, filtered by language pair, and a dedicated two-column review page: Malay original read-only, English editable with the classic editor, plus Save and Publish.
+* Separate Malay to English writing rules on the Translation Rules tab.
+* MetTranslate is now a parent menu with Settings and Bulk Translation submenus.
+* The editor English to Malay flow gains the same progress bar and completion notice.
+
 = 0.5.1 =
 
 * Rewrote the project README for public release.
@@ -78,6 +96,14 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.7.0 =
+
+Adds a translation engine selector (Gemini, Claude, Groq, Mock) so you are not tied to one provider.
+
+= 0.6.0 =
+
+Adds bulk Malay to English translation for existing posts, a review workflow, and progress notifications.
 
 = 0.5.1 =
 

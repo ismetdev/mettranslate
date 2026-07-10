@@ -1,0 +1,60 @@
+/**
+ * Shared MetTranslate progress bar.
+ *
+ * Self-contained (no external tokens) so it can be reused anywhere: the Bulk
+ * Translation page (determinate, width driven by JS) and the editor meta box
+ * (indeterminate, while a single translation runs). Respects
+ * prefers-reduced-motion.
+ */
+
+.mtwp-bulk-bar {
+	position: relative;
+	height: 10px;
+	width: 100%;
+	max-width: 520px;
+	margin: 8px 0 10px;
+	background: #dcdcde;
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.mtwp-bulk-bar-fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 0;
+	background: linear-gradient(90deg, #0f766e 0%, #115e59 100%);
+	border-radius: 999px;
+	transition: width 0.3s ease;
+}
+
+/* Indeterminate: a moving sliver used when there is no total to count. */
+.mtwp-bulk-bar-fill.is-indeterminate {
+	width: 40%;
+	animation: mtwp-indeterminate 1.1s ease-in-out infinite;
+}
+
+@keyframes mtwp-indeterminate {
+	0% {
+		left: -40%;
+	}
+	100% {
+		left: 100%;
+	}
+}
+
+/* Busy button state during a run. */
+.mtwp-submit.is-busy,
+.button.is-busy {
+	opacity: 0.7;
+	cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mtwp-bulk-bar-fill {
+		transition: none;
+	}
+	.mtwp-bulk-bar-fill.is-indeterminate {
+		animation: none;
+		width: 100%;
+	}
+}

@@ -127,7 +127,7 @@ class MetTranslate_Metabox {
 		}
 
 		$settings_enabled = 1 === (int) MetTranslate_Settings::get( 'enabled' );
-		$has_key          = '' !== trim( (string) MetTranslate_Settings::get( 'api_key' ) );
+		$has_key          = MetTranslate_Settings::engine_has_key();
 		$settings_url     = admin_url( 'admin.php?page=mettranslate&tab=api' );
 
 		require METTRANSLATE_PATH . 'includes/admin/views/metabox.php';
@@ -148,10 +148,18 @@ class MetTranslate_Metabox {
 			return;
 		}
 
+		// Shared progress bar, reused from the Bulk Translation flow.
+		wp_enqueue_style(
+			'mettranslate-progress',
+			METTRANSLATE_URL . 'assets/css/progress.css',
+			array(),
+			METTRANSLATE_VERSION
+		);
+
 		wp_enqueue_style(
 			'mettranslate-metabox',
 			METTRANSLATE_URL . 'assets/css/metabox.css',
-			array(),
+			array( 'mettranslate-progress' ),
 			METTRANSLATE_VERSION
 		);
 
@@ -205,8 +213,8 @@ class MetTranslate_Metabox {
 		if ( 1 !== (int) MetTranslate_Settings::get( 'enabled' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Translation is turned off in MetTranslate settings.', 'mettranslate' ) ) );
 		}
-		if ( '' === trim( (string) MetTranslate_Settings::get( 'api_key' ) ) ) {
-			wp_send_json_error( array( 'message' => __( 'Add a Gemini API key in MetTranslate settings first.', 'mettranslate' ) ) );
+		if ( ! MetTranslate_Settings::engine_has_key() ) {
+			wp_send_json_error( array( 'message' => __( 'Add an API key for the selected engine in MetTranslate settings first.', 'mettranslate' ) ) );
 		}
 		if ( 1 === (int) get_post_meta( $source_id, self::META_IS_TRANSLATION, true ) ) {
 			wp_send_json_error( array( 'message' => __( 'This post is already a translation.', 'mettranslate' ) ) );
@@ -216,14 +224,14 @@ class MetTranslate_Metabox {
 		}
 
 		// Translate the parts. Title and content are the core; excerpt is optional.
-		$title_bm = MetTranslate_Gemini::translate( $source->post_title, array( 'max_output_tokens' => 256 ) );
+		$title_bm = MetTranslate_Engine::translate( $source->post_title, array( 'max_output_tokens' => 256 ) );
 		if ( is_wp_error( $title_bm ) ) {
 			$this->send_translate_error( $title_bm );
 		}
 
 		$content_bm = '';
 		if ( '' !== trim( (string) $source->post_content ) ) {
-			$content_bm = MetTranslate_Gemini::translate(
+			$content_bm = MetTranslate_Engine::translate(
 				$source->post_content,
 				array(
 					'max_output_tokens' => 8192,
@@ -237,7 +245,7 @@ class MetTranslate_Metabox {
 
 		$excerpt_bm = '';
 		if ( '' !== trim( (string) $source->post_excerpt ) ) {
-			$excerpt_bm = MetTranslate_Gemini::translate( $source->post_excerpt, array( 'max_output_tokens' => 512 ) );
+			$excerpt_bm = MetTranslate_Engine::translate( $source->post_excerpt, array( 'max_output_tokens' => 512 ) );
 			if ( is_wp_error( $excerpt_bm ) ) {
 				$this->send_translate_error( $excerpt_bm );
 			}

@@ -1,0 +1,86 @@
+/**
+ * MetTranslate Bulk Translation page styles.
+ *
+ * Small additions on top of admin.css: the run control, live progress bar, and
+ * completion notice. Uses the shared teal accent and tokens. Responsive and
+ * respects prefers-reduced-motion.
+ */
+
+.mtwp-bulk-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	margin: 8px 0 4px;
+}
+
+.mtwp-bulk-status {
+	min-height: 1.4em;
+	color: var(--mtwp-muted);
+	font-size: 13px;
+}
+
+/* The progress bar itself lives in the shared progress.css. */
+
+/* ---------- Completion notice ---------- */
+.mtwp-bulk-complete {
+	margin: 14px 0 0;
+}
+.mtwp-bulk-errors {
+	margin: 6px 0 0 18px;
+	list-style: disc;
+	color: var(--mtwp-bad);
+	font-size: 13px;
+}
+
+/* ---------- Review workspace ---------- */
+.mtwp-review-back {
+	margin: 0 0 8px;
+}
+.mtwp-review-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+	margin: 16px 0;
+}
+/* Stack the two columns on narrow screens. */
+@media screen and (max-width: 782px) {
+	.mtwp-review-grid {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+}
+.mtwp-review-col {
+	min-width: 0;
+}
+.mtwp-review-col-title {
+	margin: 0 0 10px;
+	font-size: 14px;
+	color: var(--mtwp-accent);
+}
+.mtwp-review-col .mtwp-label {
+	margin-top: 14px;
+}
+.mtwp-review-ro {
+	background: var(--mtwp-bg);
+	border: 1px solid var(--mtwp-line);
+	border-radius: 6px;
+	padding: 10px 12px;
+	color: var(--mtwp-ink);
+}
+.mtwp-review-content {
+	max-height: 460px;
+	overflow: auto;
+}
+.mtwp-review-content img {
+	max-width: 100%;
+	height: auto;
+}
+.mtwp-review-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--mtwp-line);
+}

@@ -33,6 +33,7 @@ function mettranslate_uninstall_cleanup() {
 	// Plugin options.
 	delete_option( 'mettranslate_settings' );
 	delete_option( 'mettranslate_version' );
+	delete_option( 'mettranslate_bulk_job' );
 
 	// Link meta keys added to posts. The posts themselves are kept.
 	$meta_keys = array(
@@ -40,6 +41,7 @@ function mettranslate_uninstall_cleanup() {
 		'_mettranslate_source_id',
 		'_mettranslate_lang',
 		'_mettranslate_is_translation',
+		'_mettranslate_needs_review',
 	);
 	foreach ( $meta_keys as $meta_key ) {
 		delete_post_meta_by_key( $meta_key );

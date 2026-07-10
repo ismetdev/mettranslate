@@ -37,6 +37,27 @@
 			'<p class="mtwp-box-error">' + escapeHtml( message ) + '</p>';
 	}
 
+	/**
+	 * Indeterminate progress bar markup, shared with the Bulk Translation flow.
+	 */
+	function progressHtml() {
+		return '<div class="mtwp-bulk-bar"><div class="mtwp-bulk-bar-fill is-indeterminate"></div></div>';
+	}
+
+	/**
+	 * Show a top-of-page notification through the editor's own notice store, so
+	 * the core editor is never touched directly. No-op outside the block editor.
+	 */
+	function notify( type, message ) {
+		try {
+			if ( window.wp && wp.data && wp.data.dispatch && wp.data.dispatch( 'core/notices' ) ) {
+				wp.data.dispatch( 'core/notices' ).createNotice( type, message, { isDismissible: true } );
+			}
+		} catch ( e ) {
+			/* Notices are best-effort; the in-box badge still reports the result. */
+		}
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		var btn = event.target.closest( '#mtwp-box-translate' );
 		if ( ! btn ) {
@@ -52,7 +73,13 @@
 		var original = btn.textContent;
 
 		btn.disabled = true;
+		btn.classList.add( 'is-busy' );
 		btn.textContent = i18n.working || 'Translating…';
+
+		// Show the shared indeterminate progress bar while the call runs.
+		if ( result ) {
+			result.innerHTML = progressHtml();
+		}
 
 		var params = new URLSearchParams();
 		params.append( 'action', cfg.action );
@@ -75,20 +102,25 @@
 					}
 					btn.setAttribute( 'data-mode', 'update' );
 					original = i18n.updateLabel || 'Update Malay draft';
+					notify( 'success', i18n.created || 'Malay draft ready' );
 				} else {
 					var msg = ( json && json.data && json.data.message ) || ( i18n.failed || 'Failed' );
 					if ( result ) {
 						result.innerHTML = errorHtml( msg );
 					}
+					notify( 'error', msg );
 				}
 			} )
 			.catch( function () {
+				var netMsg = i18n.network || 'Network error.';
 				if ( result ) {
-					result.innerHTML = errorHtml( i18n.network || 'Network error.' );
+					result.innerHTML = errorHtml( netMsg );
 				}
+				notify( 'error', netMsg );
 			} )
 			.finally( function () {
 				btn.disabled = false;
+				btn.classList.remove( 'is-busy' );
 				btn.textContent = original;
 			} );
 	} );

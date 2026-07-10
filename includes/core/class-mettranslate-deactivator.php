@@ -24,7 +24,8 @@ class MetTranslate_Deactivator {
 	 * @return void
 	 */
 	public static function deactivate() {
-		// Intentionally empty for Phase 0.
-		// Flush rewrite rules here later if we register a custom rewrite.
+		// Clear any in-flight bulk job so a stalled run-lock never blocks a
+		// future run after reactivation. Settings and content are kept.
+		delete_option( 'mettranslate_bulk_job' );
 	}
 }

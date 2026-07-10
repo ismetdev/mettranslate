@@ -3,7 +3,7 @@
  * Plugin Name:       MetTranslate WP
  * Plugin URI:        https://github.com/ismetdev/mettranslate
  * Description:       Translate English blog posts to Bahasa Melayu Malaysia using the Gemini API, saved as a separate SEO-friendly linked post.
- * Version:           0.5.1
+ * Version:           0.7.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ismetdev
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version. Keep in sync with the header above and Git tags.
  */
-define( 'METTRANSLATE_VERSION', '0.5.1' );
+define( 'METTRANSLATE_VERSION', '0.7.0' );
 
 /**
  * Absolute path to the plugin directory, with trailing slash.
