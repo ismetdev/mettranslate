@@ -4,7 +4,7 @@ Tags: translation, gemini, claude, groq, hreflang, multilingual, seo
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 0.7.1
+Stable tag: 0.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,10 @@ No. The translation is saved as a separate post. In bulk translation the Malay o
 No. Uninstalling removes only the plugin settings and its link meta. Your translated posts and images are kept.
 
 == Changelog ==
+
+= 0.7.2 =
+
+* Updated the plugin description to reflect multiple engines and both translation directions.
 
 = 0.7.1 =
 
@@ -107,6 +111,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.7.2 =
+
+Description text update only. No functional changes.
 
 = 0.7.1 =
 
