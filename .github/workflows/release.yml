@@ -30,7 +30,7 @@ jobs:
           # Plain cp + zip keeps forward-slash paths, always valid on Linux and
           # WordPress.
           mkdir -p build/mettranslate
-          for item in $(ls -A | grep -vE '^(\.git|\.github|\.gitattributes|\.gitignore|\.claude|node_modules|build|BUILD-PLAN.*)$'); do
+          for item in $(ls -A | grep -vE '^(\.git|\.github|\.gitattributes|\.gitignore|\.claude|node_modules|build|docs|BUILD-PLAN.*)$'); do
             cp -r "$item" build/mettranslate/
           done
           cd build

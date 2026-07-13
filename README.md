@@ -107,6 +107,8 @@ The plugin updates itself from this repository through the bundled Plugin Update
 
 ## Development
 
+Working notes live in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (how to build and release) and [`docs/DECISIONS.md`](docs/DECISIONS.md) (why past choices were made). Pull before editing on any machine.
+
 Developed and tested locally in LocalWP before release.
 
 ```
