@@ -2,10 +2,10 @@
 /**
  * Bulk Translation page.
  *
- * Phase 3: the scaled run. One button at the top drives a chunked AJAX run with
- * a live progress bar and a completion notice. The button is disabled for the
- * duration by the runner script, and a run-lock on the server prevents overlap.
- * The review list (Phase 4) will sit below this control block.
+ * One button at the top drives a chunked AJAX run with a live progress bar and a
+ * completion notice. The button is disabled for the duration by the runner
+ * script, and a run-lock on the server prevents overlap. The review list sits
+ * below this control block.
  *
  * @package MetTranslate
  */

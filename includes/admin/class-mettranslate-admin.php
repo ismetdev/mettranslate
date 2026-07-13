@@ -106,7 +106,7 @@ class MetTranslate_Admin {
 			array( $this, 'render_page' )
 		);
 
-		// Bulk Translation page (empty shell in Phase 1).
+		// Bulk Translation page.
 		$this->bulk_hook_suffix = add_submenu_page(
 			self::PAGE_SLUG,
 			__( 'Bulk Translation', 'mettranslate' ),
@@ -175,11 +175,11 @@ class MetTranslate_Admin {
 					'i18n'    => array(
 						'starting'   => __( 'Starting…', 'mettranslate' ),
 						/* translators: 1: processed count, 2: total count. */
-						'progress'   => __( 'Translating %1 of %2…', 'mettranslate' ),
+						'progress'   => __( 'Translating %1$s of %2$s…', 'mettranslate' ),
 						/* translators: 1: created count, 2: total count. */
-						'complete'   => __( 'Done. Created %1 English post(s) from %2 found.', 'mettranslate' ),
-						/* translators: 1: error count. */
-						'withErrors' => __( '%1 skipped or failed.', 'mettranslate' ),
+						'complete'   => __( 'Done. Created %1$s English post(s) from %2$s found.', 'mettranslate' ),
+						/* translators: %s: error count. */
+						'withErrors' => __( '%s skipped or failed.', 'mettranslate' ),
 						'nothing'    => __( 'No unpaired Malay posts found.', 'mettranslate' ),
 						'clear'      => __( 'Clear', 'mettranslate' ),
 						'error'      => __( 'Something went wrong.', 'mettranslate' ),
@@ -445,10 +445,8 @@ class MetTranslate_Admin {
 	}
 
 	/**
-	 * Render the dedicated review page for one English post.
-	 *
-	 * Phase 4 loads the post and its Malay pair to prove routing; Phase 5 turns
-	 * this into the editable two-column workspace.
+	 * Render the dedicated review page for one English post: the editable
+	 * two-column workspace showing the post beside its Malay source pair.
 	 *
 	 * @param int $view_id English post ID.
 	 * @return void
@@ -571,8 +569,12 @@ class MetTranslate_Admin {
 		$settings      = MetTranslate_Settings::get_all();
 		$include_key   = isset( $_POST['include_api_key'] ) && $_POST['include_api_key'];
 
-		if ( ! $include_key ) {
-			$settings['api_key'] = '';
+		// Keys locked by a wp-config.php constant live outside the DB and must
+		// never be exported. When the user opts out, blank every engine's key.
+		foreach ( MetTranslate_Settings::key_constants() as $engine => $meta ) {
+			if ( ! $include_key || MetTranslate_Settings::key_is_locked( $engine ) ) {
+				$settings[ $meta['option'] ] = '';
+			}
 		}
 
 		$payload = array(
@@ -606,8 +608,19 @@ class MetTranslate_Admin {
 
 		$redirect = self::tab_url( 'import_export' );
 
-		if ( empty( $_FILES['import_file']['tmp_name'] ) ) {
+		if ( empty( $_FILES['import_file']['tmp_name'] )
+			|| ! isset( $_FILES['import_file']['error'] )
+			|| UPLOAD_ERR_OK !== (int) $_FILES['import_file']['error']
+			|| ! is_uploaded_file( $_FILES['import_file']['tmp_name'] ) ) {
 			wp_safe_redirect( add_query_arg( 'mtwp_notice', 'import_nofile', $redirect ) );
+			exit;
+		}
+
+		// Reject anything that isn't a small JSON file before reading it.
+		$max_bytes = 256 * 1024;
+		$filetype  = wp_check_filetype( isset( $_FILES['import_file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['import_file']['name'] ) ) : '' );
+		if ( (int) $_FILES['import_file']['size'] > $max_bytes || 'json' !== $filetype['ext'] ) {
+			wp_safe_redirect( add_query_arg( 'mtwp_notice', 'import_invalid', $redirect ) );
 			exit;
 		}
 

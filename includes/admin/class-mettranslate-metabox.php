@@ -2,14 +2,15 @@
 /**
  * Editor meta box.
  *
- * Adds a MetTranslate box to the post editor. One button sends the post to
- * Gemini and creates (or updates) a linked Bahasa Melayu draft. The two posts
- * are linked both ways with post meta so Phase 4 can add hreflang. The four
- * Yoast SEO fields on the Malay post are left empty for manual completion.
+ * Adds a MetTranslate box to the post editor. One button sends the post to the
+ * selected engine and creates (or updates) a linked Bahasa Melayu draft. The two
+ * posts are linked both ways with post meta so the front end can add hreflang.
+ * The four Yoast SEO fields on the Malay post are left empty for manual
+ * completion.
  *
- * Follows the same admin-ajax + nonce + capability pattern as the Phase 2
- * "Test connection" button. No block-editor build tooling is used; the box is
- * a classic PHP meta box that still renders inside Gutenberg.
+ * Follows the same admin-ajax + nonce + capability pattern as the "Test
+ * connection" button. No block-editor build tooling is used; the box is a
+ * classic PHP meta box that still renders inside Gutenberg.
  *
  * @package MetTranslate
  */
@@ -22,6 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class MetTranslate_Metabox
  */
 class MetTranslate_Metabox {
+
+	use MetTranslate_Post_Copy;
 
 	/**
 	 * AJAX action name (also used as the nonce action).
@@ -284,7 +287,7 @@ class MetTranslate_Metabox {
 
 		// Copy taxonomies (categories, tags) and the featured image.
 		$this->copy_taxonomies( $source_id, $bm_id );
-		$this->copy_featured_image( $source_id, $bm_id );
+		$this->copy_featured_image( $source_id, $bm_id, true );
 
 		// Link both ways.
 		update_post_meta( $bm_id, self::META_SOURCE_ID, $source_id );
@@ -335,19 +338,4 @@ class MetTranslate_Metabox {
 		}
 	}
 
-	/**
-	 * Copy the featured image from source to target.
-	 *
-	 * @param int $source_id Source post id.
-	 * @param int $target_id Target post id.
-	 * @return void
-	 */
-	private function copy_featured_image( $source_id, $target_id ) {
-		$thumb_id = get_post_thumbnail_id( $source_id );
-		if ( $thumb_id ) {
-			set_post_thumbnail( $target_id, $thumb_id );
-		} else {
-			delete_post_thumbnail( $target_id );
-		}
-	}
 }

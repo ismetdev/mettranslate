@@ -36,6 +36,12 @@ $claude_key   = isset( $settings['claude_api_key'] ) ? $settings['claude_api_key
 $claude_model = isset( $settings['claude_model'] ) ? $settings['claude_model'] : '';
 $groq_key     = isset( $settings['groq_api_key'] ) ? $settings['groq_api_key'] : '';
 $groq_model   = isset( $settings['groq_model'] ) ? $settings['groq_model'] : '';
+
+// Keys defined in wp-config.php are read-only here and kept out of the DB.
+$gemini_locked = MetTranslate_Settings::key_is_locked( 'gemini' );
+$claude_locked = MetTranslate_Settings::key_is_locked( 'claude' );
+$groq_locked   = MetTranslate_Settings::key_is_locked( 'groq' );
+$locked_note   = __( 'Set via wp-config.php; managed there, not here.', 'mettranslate' );
 ?>
 <div class="mtwp-panel">
 	<h2 class="mtwp-panel-title"><?php esc_html_e( 'Translation Engine', 'mettranslate' ); ?></h2>
@@ -62,10 +68,11 @@ $groq_model   = isset( $settings['groq_model'] ) ? $settings['groq_model'] : '';
 				<label class="mtwp-label" for="mtwp-api-key"><?php esc_html_e( 'Gemini API key', 'mettranslate' ); ?></label>
 				<div class="mtwp-input-row">
 					<input type="password" id="mtwp-api-key" class="mtwp-input mtwp-input-mono" autocomplete="off" spellcheck="false"
-						name="<?php echo esc_attr( $opt ); ?>[api_key]" value="<?php echo esc_attr( $api_key ); ?>" />
-					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-api-key"><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
+						name="<?php echo esc_attr( $opt ); ?>[api_key]" value="<?php echo $gemini_locked ? '' : esc_attr( $api_key ); ?>"
+						<?php disabled( $gemini_locked ); ?> <?php echo $gemini_locked ? 'placeholder="' . esc_attr__( '••••••••  (from wp-config.php)', 'mettranslate' ) . '"' : ''; ?> />
+					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-api-key" <?php disabled( $gemini_locked ); ?>><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
 				</div>
-				<p class="mtwp-help"><?php esc_html_e( 'Get a free key from Google AI Studio.', 'mettranslate' ); ?></p>
+				<p class="mtwp-help"><?php echo $gemini_locked ? esc_html( $locked_note ) : esc_html__( 'Get a free key from Google AI Studio.', 'mettranslate' ); ?></p>
 			</div>
 			<div class="mtwp-field">
 				<label class="mtwp-label" for="mtwp-model"><?php esc_html_e( 'Model', 'mettranslate' ); ?></label>
@@ -90,10 +97,11 @@ $groq_model   = isset( $settings['groq_model'] ) ? $settings['groq_model'] : '';
 				<label class="mtwp-label" for="mtwp-claude-key"><?php esc_html_e( 'Claude API key', 'mettranslate' ); ?></label>
 				<div class="mtwp-input-row">
 					<input type="password" id="mtwp-claude-key" class="mtwp-input mtwp-input-mono" autocomplete="off" spellcheck="false"
-						name="<?php echo esc_attr( $opt ); ?>[claude_api_key]" value="<?php echo esc_attr( $claude_key ); ?>" />
-					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-claude-key"><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
+						name="<?php echo esc_attr( $opt ); ?>[claude_api_key]" value="<?php echo $claude_locked ? '' : esc_attr( $claude_key ); ?>"
+						<?php disabled( $claude_locked ); ?> <?php echo $claude_locked ? 'placeholder="' . esc_attr__( '••••••••  (from wp-config.php)', 'mettranslate' ) . '"' : ''; ?> />
+					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-claude-key" <?php disabled( $claude_locked ); ?>><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
 				</div>
-				<p class="mtwp-help"><?php esc_html_e( 'From console.anthropic.com (a paid API account, not Claude Pro).', 'mettranslate' ); ?></p>
+				<p class="mtwp-help"><?php echo $claude_locked ? esc_html( $locked_note ) : esc_html__( 'From console.anthropic.com (a paid API account, not Claude Pro).', 'mettranslate' ); ?></p>
 			</div>
 			<div class="mtwp-field">
 				<label class="mtwp-label" for="mtwp-claude-model"><?php esc_html_e( 'Model', 'mettranslate' ); ?></label>
@@ -109,10 +117,11 @@ $groq_model   = isset( $settings['groq_model'] ) ? $settings['groq_model'] : '';
 				<label class="mtwp-label" for="mtwp-groq-key"><?php esc_html_e( 'Groq API key', 'mettranslate' ); ?></label>
 				<div class="mtwp-input-row">
 					<input type="password" id="mtwp-groq-key" class="mtwp-input mtwp-input-mono" autocomplete="off" spellcheck="false"
-						name="<?php echo esc_attr( $opt ); ?>[groq_api_key]" value="<?php echo esc_attr( $groq_key ); ?>" />
-					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-groq-key"><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
+						name="<?php echo esc_attr( $opt ); ?>[groq_api_key]" value="<?php echo $groq_locked ? '' : esc_attr( $groq_key ); ?>"
+						<?php disabled( $groq_locked ); ?> <?php echo $groq_locked ? 'placeholder="' . esc_attr__( '••••••••  (from wp-config.php)', 'mettranslate' ) . '"' : ''; ?> />
+					<button type="button" class="button mtwp-toggle-visibility" data-target="mtwp-groq-key" <?php disabled( $groq_locked ); ?>><?php esc_html_e( 'Show', 'mettranslate' ); ?></button>
 				</div>
-				<p class="mtwp-help"><?php esc_html_e( 'Get a free key from console.groq.com.', 'mettranslate' ); ?></p>
+				<p class="mtwp-help"><?php echo $groq_locked ? esc_html( $locked_note ) : esc_html__( 'Get a free key from console.groq.com.', 'mettranslate' ); ?></p>
 			</div>
 			<div class="mtwp-field">
 				<label class="mtwp-label" for="mtwp-groq-model"><?php esc_html_e( 'Model', 'mettranslate' ); ?></label>

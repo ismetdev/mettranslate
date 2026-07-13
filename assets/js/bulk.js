@@ -47,10 +47,20 @@
 	}
 
 	/**
-	 * Fill a "%1 / %2" style template.
+	 * Fill a gettext-style template using positional (%1$s, %2$s) or, failing
+	 * that, sequential (%s) placeholders. Keeps the script dependency-free while
+	 * using standard translatable tokens on the PHP side.
 	 */
 	function fmt( template, a, b ) {
-		return String( template || '' ).replace( '%1', a ).replace( '%2', b );
+		var str = String( template || '' );
+		if ( str.indexOf( '%1$s' ) !== -1 || str.indexOf( '%2$s' ) !== -1 ) {
+			return str.replace( /%1\$s/g, a ).replace( /%2\$s/g, b );
+		}
+		var args = [ a, b ];
+		var i = 0;
+		return str.replace( /%s/g, function () {
+			return i < args.length ? args[ i++ ] : '';
+		} );
 	}
 
 	/**
@@ -155,6 +165,12 @@
 	function step() {
 		post( actions.step ).then( function ( json ) {
 			if ( ! json || ! json.success ) {
+				// Another step holds the chunk lock; wait briefly and retry
+				// instead of aborting the run.
+				if ( json && json.data && json.data.busy ) {
+					setTimeout( step, 1500 );
+					return;
+				}
 				fail( ( json && json.data && json.data.message ) || i18n.error || 'Error.' );
 				return;
 			}

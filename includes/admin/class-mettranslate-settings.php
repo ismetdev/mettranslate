@@ -40,7 +40,7 @@ class MetTranslate_Settings {
 
 	/**
 	 * Review flag set on English posts created by the bulk Malay -> English
-	 * flow. 1 = needs review; cleared when reviewed/published in Phase 5.
+	 * flow. 1 = needs review; cleared when the post is reviewed/published.
 	 */
 	const META_NEEDS_REVIEW = '_mettranslate_needs_review';
 
@@ -143,13 +143,59 @@ class MetTranslate_Settings {
 	}
 
 	/**
+	 * Engines whose API key may be provided via a wp-config.php constant, mapped
+	 * to the constant name and the underlying settings key. Mirrors the existing
+	 * METTRANSLATE_GITHUB_TOKEN pattern used by the updater.
+	 *
+	 * @return array<string,array{constant:string,option:string}>
+	 */
+	public static function key_constants() {
+		return array(
+			'gemini' => array(
+				'constant' => 'METTRANSLATE_GEMINI_API_KEY',
+				'option'   => 'api_key',
+			),
+			'claude' => array(
+				'constant' => 'METTRANSLATE_CLAUDE_API_KEY',
+				'option'   => 'claude_api_key',
+			),
+			'groq'   => array(
+				'constant' => 'METTRANSLATE_GROQ_API_KEY',
+				'option'   => 'groq_api_key',
+			),
+		);
+	}
+
+	/**
+	 * Whether an engine's key is locked by a wp-config.php constant. When true,
+	 * the key is read-only in the UI and is never written to the DB or exports.
+	 *
+	 * @param string $engine Engine key.
+	 * @return bool
+	 */
+	public static function key_is_locked( $engine ) {
+		$map = self::key_constants();
+		return isset( $map[ $engine ] )
+			&& defined( $map[ $engine ]['constant'] )
+			&& '' !== trim( (string) constant( $map[ $engine ]['constant'] ) );
+	}
+
+	/**
 	 * API key for an engine (Gemini reuses the legacy api_key setting).
+	 * A wp-config.php constant, when defined and non-empty, takes precedence
+	 * over the stored option so keys can be kept out of the database.
 	 *
 	 * @param string|null $engine Engine key, or the active one.
 	 * @return string
 	 */
 	public static function engine_api_key( $engine = null ) {
 		$engine = $engine ? $engine : self::get_engine();
+
+		if ( self::key_is_locked( $engine ) ) {
+			$map = self::key_constants();
+			return trim( (string) constant( $map[ $engine ]['constant'] ) );
+		}
+
 		switch ( $engine ) {
 			case 'claude':
 				return (string) self::get( 'claude_api_key' );
@@ -305,20 +351,21 @@ class MetTranslate_Settings {
 		}
 
 		// Per-engine keys are opaque: trim only. Models are plain identifiers.
-		if ( isset( $input['claude_api_key'] ) ) {
+		// A key locked by a wp-config.php constant is never written to the DB.
+		if ( isset( $input['claude_api_key'] ) && ! self::key_is_locked( 'claude' ) ) {
 			$out['claude_api_key'] = trim( wp_unslash( $input['claude_api_key'] ) );
 		}
 		if ( isset( $input['claude_model'] ) ) {
 			$out['claude_model'] = sanitize_text_field( $input['claude_model'] );
 		}
-		if ( isset( $input['groq_api_key'] ) ) {
+		if ( isset( $input['groq_api_key'] ) && ! self::key_is_locked( 'groq' ) ) {
 			$out['groq_api_key'] = trim( wp_unslash( $input['groq_api_key'] ) );
 		}
 		if ( isset( $input['groq_model'] ) ) {
 			$out['groq_model'] = sanitize_text_field( $input['groq_model'] );
 		}
 
-		if ( isset( $input['api_key'] ) ) {
+		if ( isset( $input['api_key'] ) && ! self::key_is_locked( 'gemini' ) ) {
 			// Trim only; keys are opaque. Do not run through text filters that
 			// might alter characters.
 			$out['api_key'] = trim( wp_unslash( $input['api_key'] ) );

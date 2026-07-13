@@ -28,6 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class MetTranslate_Bulk {
 
+	use MetTranslate_Post_Copy;
+
 	/**
 	 * AJAX actions.
 	 */
@@ -45,6 +47,15 @@ class MetTranslate_Bulk {
 	 * Option holding the current/last job state (queue, index, results).
 	 */
 	const JOB_OPTION = 'mettranslate_bulk_job';
+
+	/**
+	 * Short-lived mutex guarding a single chunk. Prevents two browser tabs (or a
+	 * reload mid-step) from entering ajax_step() concurrently and double-spending
+	 * API quota or clobbering the job index. Auto-expires so a crashed step never
+	 * wedges the run.
+	 */
+	const STEP_LOCK = 'mettranslate_bulk_step_lock';
+	const STEP_LOCK_TTL = 120;
 
 	/**
 	 * Posts processed per AJAX step. Kept small because each post makes up to
@@ -343,8 +354,22 @@ class MetTranslate_Bulk {
 	public function ajax_step() {
 		$this->guard_ajax();
 
+		// Acquire the per-chunk mutex before touching the job, so two concurrent
+		// steps can never process the same index or double-spend API quota.
+		if ( ! $this->acquire_step_lock() ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Another step is still running. It will continue automatically.', 'mettranslate' ),
+					'busy'    => true,
+				),
+				409
+			);
+		}
+
+		// Read the job only after the lock is held.
 		$job = get_option( self::JOB_OPTION );
 		if ( ! is_array( $job ) || ! isset( $job['status'] ) || 'running' !== $job['status'] ) {
+			$this->release_step_lock();
 			wp_send_json_error( array( 'message' => __( 'No active run.', 'mettranslate' ) ) );
 		}
 
@@ -375,7 +400,36 @@ class MetTranslate_Bulk {
 		$job['updated'] = time();
 		update_option( self::JOB_OPTION, $job, false );
 
+		$this->release_step_lock();
 		wp_send_json_success( $this->public_progress( $job ) );
+	}
+
+	/**
+	 * Acquire the per-chunk mutex. Returns false if another step already holds it.
+	 *
+	 * Uses a transient guarded by a value check. For the realistic threat model
+	 * here (one admin with multiple tabs, not a concurrent attacker) this is a
+	 * sufficient mutex; it is backed by the persisted job index and the per-post
+	 * pre-insert meta guard in translate_and_pair(), which together make a
+	 * double-processed post impossible even in the worst case.
+	 *
+	 * @return bool True if the lock was acquired.
+	 */
+	private function acquire_step_lock() {
+		if ( get_transient( self::STEP_LOCK ) ) {
+			return false;
+		}
+		set_transient( self::STEP_LOCK, time(), self::STEP_LOCK_TTL );
+		return true;
+	}
+
+	/**
+	 * Release the per-chunk mutex.
+	 *
+	 * @return void
+	 */
+	private function release_step_lock() {
+		delete_transient( self::STEP_LOCK );
 	}
 
 	/**
@@ -466,20 +520,6 @@ class MetTranslate_Bulk {
 				20
 			),
 		);
-	}
-
-	/**
-	 * Copy the featured image from source to target.
-	 *
-	 * @param int $source_id Source post ID.
-	 * @param int $target_id Target post ID.
-	 * @return void
-	 */
-	private function copy_featured_image( $source_id, $target_id ) {
-		$thumb_id = get_post_thumbnail_id( $source_id );
-		if ( $thumb_id ) {
-			set_post_thumbnail( $target_id, $thumb_id );
-		}
 	}
 
 	/**

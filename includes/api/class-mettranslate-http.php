@@ -1,10 +1,11 @@
 <?php
 /**
- * Shared JSON HTTP helper for the non-Gemini engines.
+ * Shared JSON HTTP helper for every engine.
  *
- * A small POST-with-backoff used by the Claude and Groq adapters so they do not
- * each re-implement retry logic. Gemini keeps its own client (it also honours
- * Retry-After); this covers the simpler REST providers.
+ * A single POST-with-backoff used by the Gemini, Claude and Groq adapters so
+ * retry logic lives in one place. It honours a numeric Retry-After header and
+ * caps both the per-wait and the cumulative sleep so a failing call can never
+ * pin a PHP worker for long (important on the admin-ajax bulk path).
  *
  * @package MetTranslate
  */
@@ -20,6 +21,12 @@ class MetTranslate_Http {
 
 	const MAX_ATTEMPTS = 3;
 	const BACKOFF_MAX  = 8;
+
+	/**
+	 * Cap on the total time spent sleeping across all retries, in seconds. Bounds
+	 * worst-case wall-clock time held by a single request.
+	 */
+	const BACKOFF_TOTAL_MAX = 10;
 
 	/**
 	 * POST a JSON body and return the decoded response, retrying on transient
@@ -39,10 +46,12 @@ class MetTranslate_Http {
 			'body'    => wp_json_encode( $body ),
 		);
 
-		$last_error = null;
+		$last_error   = null;
+		$slept_total  = 0;
 
 		for ( $attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++ ) {
-			$response = wp_remote_post( $url, $args );
+			$retry_after = null;
+			$response    = wp_remote_post( $url, $args );
 
 			if ( is_wp_error( $response ) ) {
 				$last_error = new WP_Error(
@@ -70,17 +79,36 @@ class MetTranslate_Http {
 					return $error;
 				}
 				$last_error = $error;
+
+				// Prefer a server-supplied Retry-After when the server gave one.
+				$retry_after = self::retry_after_seconds( $response );
 			}
 
-			if ( $attempt < self::MAX_ATTEMPTS ) {
-				$seconds = (int) min( self::BACKOFF_MAX, pow( 2, $attempt - 1 ) );
-				if ( $seconds > 0 ) {
-					sleep( $seconds );
+			if ( $attempt < self::MAX_ATTEMPTS && $slept_total < self::BACKOFF_TOTAL_MAX ) {
+				$wait = null !== $retry_after ? $retry_after : (int) min( self::BACKOFF_MAX, pow( 2, $attempt - 1 ) );
+				$wait = (int) min( $wait, self::BACKOFF_TOTAL_MAX - $slept_total );
+				if ( $wait > 0 ) {
+					sleep( $wait );
+					$slept_total += $wait;
 				}
 			}
 		}
 
 		return $last_error ? $last_error : new WP_Error( 'http_error', __( 'The translation API request failed.', 'mettranslate' ) );
+	}
+
+	/**
+	 * Read and cap a numeric Retry-After header, if present.
+	 *
+	 * @param array $response wp_remote_* response.
+	 * @return int|null Seconds to wait, or null when absent / non-numeric.
+	 */
+	private static function retry_after_seconds( $response ) {
+		$header = wp_remote_retrieve_header( $response, 'retry-after' );
+		if ( '' === $header || null === $header || ! is_numeric( $header ) ) {
+			return null;
+		}
+		return (int) min( self::BACKOFF_MAX, max( 0, (int) $header ) );
 	}
 
 	/**

@@ -1,10 +1,10 @@
 === MetTranslate WP ===
 Contributors: ismetdev
-Tags: translation, gemini, claude, groq, hreflang, multilingual, seo
+Tags: translation, multilingual, hreflang, gemini, seo
 Requires at least: 6.0
-Tested up to: 6.5
+Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.7.2
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,15 @@ No. The translation is saved as a separate post. In bulk translation the Malay o
 No. Uninstalling removes only the plugin settings and its link meta. Your translated posts and images are kept.
 
 == Changelog ==
+
+= 0.8.0 =
+
+* Security: settings export and the on-screen preview now cover every engine key. Previously only the Gemini key was masked/excluded, so Claude and Groq keys could appear in an export that opted out of including keys.
+* Security: API keys can now be set in wp-config.php with the METTRANSLATE_GEMINI_API_KEY, METTRANSLATE_CLAUDE_API_KEY, and METTRANSLATE_GROQ_API_KEY constants. A key set this way is read-only in the admin, never written to the database, and never exported.
+* Reliability: bulk translation now holds a short lock while a chunk runs, so two open tabs (or a reload mid-run) can no longer process the same post twice or waste API quota.
+* Hardening: the settings import now validates the uploaded file's type and size before reading it.
+* Performance: retry/backoff for every engine now shares one implementation with a bounded total wait, so a struggling provider can no longer tie up a request for long.
+* Housekeeping: removed duplicated engine code, standardised translation strings, and added a LICENSE file.
 
 = 0.7.2 =
 
@@ -111,6 +120,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.8.0 =
+
+Security and reliability release: fixes API key exposure in exports, adds wp-config key constants, and prevents duplicate work during bulk translation.
 
 = 0.7.2 =
 

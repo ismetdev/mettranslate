@@ -2,10 +2,9 @@
 /**
  * Core loader.
  *
- * Requires the files each subsystem needs and wires them up. For Phase 0
- * this only loads i18n. Admin, API and frontend subsystems are added in
- * later phases; their require/init lines live here so the growth point is
- * obvious and centralised.
+ * Requires the files each subsystem needs and wires them up. The admin, API,
+ * and frontend subsystems each have their require/init lines here so the
+ * growth point is obvious and centralised.
  *
  * @package MetTranslate
  */
@@ -54,6 +53,7 @@ class MetTranslate_Loader {
 		require_once METTRANSLATE_PATH . 'includes/api/class-mettranslate-mock.php';
 
 		if ( is_admin() ) {
+			require_once METTRANSLATE_PATH . 'includes/admin/trait-mettranslate-post-copy.php';
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-admin.php';
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-metabox.php';
 			require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-bulk.php';

@@ -3,7 +3,7 @@
  * Plugin Name:       MetTranslate WP
  * Plugin URI:        https://github.com/ismetdev/mettranslate
  * Description:       Translate posts between English and Bahasa Melayu Malaysia with your choice of AI engine, saved as separate, SEO-friendly linked posts.
- * Version:           0.7.2
+ * Version:           0.8.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ismetdev
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version. Keep in sync with the header above and Git tags.
  */
-define( 'METTRANSLATE_VERSION', '0.7.2' );
+define( 'METTRANSLATE_VERSION', '0.8.0' );
 
 /**
  * Absolute path to the plugin directory, with trailing slash.

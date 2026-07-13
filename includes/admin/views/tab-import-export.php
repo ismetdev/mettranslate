@@ -29,10 +29,16 @@ if ( $notice ) {
 	}
 }
 
-// Build a masked preview of stored settings.
+// Build a masked preview of stored settings. Mask every engine key, not just
+// Gemini, so the preview never reveals a Claude/Groq key in clear text.
 $preview = $settings;
-if ( ! empty( $preview['api_key'] ) ) {
-	$preview['api_key'] = str_repeat( '•', 8 ) . ' (' . strlen( $preview['api_key'] ) . ' ' . esc_html__( 'chars', 'mettranslate' ) . ')';
+foreach ( MetTranslate_Settings::key_constants() as $engine => $meta ) {
+	$field = $meta['option'];
+	if ( MetTranslate_Settings::key_is_locked( $engine ) ) {
+		$preview[ $field ] = esc_html__( '(set via wp-config.php — not stored)', 'mettranslate' );
+	} elseif ( ! empty( $preview[ $field ] ) ) {
+		$preview[ $field ] = str_repeat( '•', 8 ) . ' (' . strlen( $preview[ $field ] ) . ' ' . esc_html__( 'chars', 'mettranslate' ) . ')';
+	}
 }
 $preview_json = wp_json_encode( $preview, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 ?>

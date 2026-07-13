@@ -1,6 +1,6 @@
 # MetTranslate WP
 
-![Version](https://img.shields.io/badge/version-0.7.1-blue)
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
 ![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-blue)
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-blue)
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
@@ -68,6 +68,16 @@ Once both posts in a pair are published, the front end shows the language switch
 - **Gemini:** [Google AI Studio](https://aistudio.google.com/apikey). Note that the free tier is subject to Google limits.
 - **Claude:** [Anthropic Console](https://console.anthropic.com). This is a paid API account, separate from a Claude Pro subscription.
 - **Groq:** [Groq Console](https://console.groq.com). Has a free tier subject to Groq limits.
+
+You can either paste the key on the Translation Engine tab or, to keep it out of the database, define it in `wp-config.php`:
+
+```php
+define( 'METTRANSLATE_GEMINI_API_KEY', 'your-key' );
+define( 'METTRANSLATE_CLAUDE_API_KEY', 'your-key' );
+define( 'METTRANSLATE_GROQ_API_KEY', 'your-key' );
+```
+
+A key set this way takes precedence, is shown read-only in the admin, and is never written to the database or included in an export.
 
 ## Usage
 
