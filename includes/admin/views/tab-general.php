@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $enabled      = ! empty( $settings['enabled'] );
+$hide_loops   = ! empty( $settings['hide_translations_in_loops'] );
 $target       = ! empty( $settings['target_lang'] ) ? $settings['target_lang'] : '';
 $malay_tag_id = isset( $settings['malay_tag_id'] ) ? (int) $settings['malay_tag_id'] : 0;
 $tag_count    = (int) wp_count_terms(
@@ -36,6 +37,17 @@ $tag_count    = (int) wp_count_terms(
 				<span class="mtwp-switch-text"><?php esc_html_e( 'Enable MetTranslate', 'mettranslate' ); ?></span>
 			</label>
 			<p class="mtwp-help"><?php esc_html_e( 'Turn the translation features on or off site-wide.', 'mettranslate' ); ?></p>
+		</div>
+
+		<div class="mtwp-field">
+			<label class="mtwp-switch">
+				<input type="checkbox"
+					name="<?php echo esc_attr( MetTranslate_Settings::OPTION_KEY ); ?>[hide_translations_in_loops]"
+					value="1" <?php checked( $hide_loops ); ?> />
+				<span class="mtwp-switch-slider"></span>
+				<span class="mtwp-switch-text"><?php esc_html_e( 'Hide duplicate translations from listings', 'mettranslate' ); ?></span>
+			</label>
+			<p class="mtwp-help"><?php esc_html_e( 'On the home/blog page, archives, search results, and feeds, show only the canonical post of each pair. The hidden translation stays reachable by its own URL, the language switch, and hreflang.', 'mettranslate' ); ?></p>
 		</div>
 
 		<div class="mtwp-field">

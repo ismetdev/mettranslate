@@ -54,6 +54,10 @@ class MetTranslate_Settings {
 			'enabled'                => 1,
 			'target_lang'            => 'Bahasa Melayu Malaysia',
 
+			// Hide the secondary (translation) post of each pair from front-end
+			// listings (home/blog, archives, search, feeds) so a pair shows once.
+			'hide_translations_in_loops' => 1,
+
 			// Active translation engine: gemini | claude | groq | mock.
 			'engine'                 => 'gemini',
 
@@ -330,6 +334,13 @@ class MetTranslate_Settings {
 		} elseif ( isset( $input['_general_submitted'] ) ) {
 			// Checkbox absent on a submitted General tab means unchecked.
 			$out['enabled'] = 0;
+		}
+
+		if ( isset( $input['hide_translations_in_loops'] ) ) {
+			$out['hide_translations_in_loops'] = $input['hide_translations_in_loops'] ? 1 : 0;
+		} elseif ( isset( $input['_general_submitted'] ) ) {
+			// Same hidden-marker trick: absent on a submitted General tab = off.
+			$out['hide_translations_in_loops'] = 0;
 		}
 
 		if ( isset( $input['target_lang'] ) ) {

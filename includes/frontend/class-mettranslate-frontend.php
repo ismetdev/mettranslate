@@ -54,6 +54,67 @@ class MetTranslate_Frontend {
 		add_action( 'wp_footer', array( $this, 'output_switch' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'mettranslate_switcher', array( $this, 'shortcode' ) );
+		add_action( 'pre_get_posts', array( $this, 'hide_duplicate_translations' ) );
+	}
+
+	/**
+	 * Hide the secondary (translation) post of each pair from front-end
+	 * listings, so a translated pair shows once instead of twice.
+	 *
+	 * Only the main query on multi-post listing views is touched: the home/blog
+	 * page, archives, search, and feeds. Single post views, the admin, and
+	 * secondary queries are left alone, so a hidden post stays fully reachable
+	 * by its own URL, the language switch, and hreflang.
+	 *
+	 * The filter keys on META_IS_TRANSLATION, which is written only on the
+	 * secondary post in both translation directions, so NOT EXISTS keeps every
+	 * canonical post and drops only its duplicate.
+	 *
+	 * @param WP_Query $query The query about to run.
+	 * @return void
+	 */
+	public function hide_duplicate_translations( $query ) {
+		if ( is_admin() || ! $query->is_main_query() ) {
+			return;
+		}
+		if ( $query->is_singular() ) {
+			return;
+		}
+
+		$is_listing = $query->is_home()
+			|| $query->is_front_page()
+			|| $query->is_archive()
+			|| $query->is_search()
+			|| $query->is_feed();
+		if ( ! $is_listing ) {
+			return;
+		}
+
+		if ( 1 !== (int) MetTranslate_Settings::get( 'enabled' ) ) {
+			return;
+		}
+		if ( 1 !== (int) MetTranslate_Settings::get( 'hide_translations_in_loops' ) ) {
+			return;
+		}
+
+		$hide_clause = array(
+			'key'     => MetTranslate_Settings::META_IS_TRANSLATION,
+			'compare' => 'NOT EXISTS',
+		);
+
+		// Merge with any meta_query already on the query; never overwrite it.
+		$existing = $query->get( 'meta_query' );
+		if ( empty( $existing ) ) {
+			$meta_query = array( $hide_clause );
+		} else {
+			$meta_query = array(
+				'relation' => 'AND',
+				$existing,
+				$hide_clause,
+			);
+		}
+
+		$query->set( 'meta_query', $meta_query );
 	}
 
 	/**

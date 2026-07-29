@@ -4,7 +4,7 @@ Tags: translation, multilingual, hreflang, gemini, seo
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,11 @@ No. The translation is saved as a separate post. In bulk translation the Malay o
 No. Uninstalling removes only the plugin settings and its link meta. Your translated posts and images are kept.
 
 == Changelog ==
+
+= 0.9.0 =
+
+* New: on the home/blog page, archives, search results, and feeds, each translated pair now shows only once instead of showing both the original and its translation. The hidden post stays fully reachable by its own URL, the language switch, and hreflang.
+* New: a "Hide duplicate translations from listings" toggle on the General tab controls this, on by default. Turn it off to list both posts of every pair as before.
 
 = 0.8.0 =
 
@@ -120,6 +125,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.9.0 =
+
+Front-end listings now show each translated pair once instead of twice. Reversible from the General tab if you prefer the old behaviour.
 
 = 0.8.0 =
 
