@@ -176,3 +176,25 @@ grep for damage. No scripted regex sweep across the tree.
 Why: a single flattened array in a PowerShell replace once corrupted two files
 silently, with no error to show for it. Finding that later costs far more than
 editing one file at a time.
+
+<a id="d13"></a>
+## D13. Settings class lives in `includes/core/`, not `includes/admin/`
+
+Decision: `MetTranslate_Settings` moved from `includes/admin/` to
+`includes/core/`. The loader and the activator both require it from the new path.
+
+Why: it was filed under `admin/` from 0.1.0 onward, but it was never admin-only.
+The front-end class reads `MetTranslate_Settings::get()` and its `META_*`
+constants on every request, and the activator requires it directly. Filing shared
+code under `admin/` invites a future change to wrap it in an `is_admin()` guard by
+mistake, which would break the front end. `includes/core/` is where the rest of
+the plugin's shared, unconditionally-loaded code already lives (the loader, the
+activator, the deactivator).
+
+Shipped in 0.9.1, alongside a fix to the release workflow: the folder rename from
+`docs/` to `DOCS/` (see the note at the top of this file) left `release.yml`
+excluding a name, lowercase `docs`, that no longer matched anything, and the
+Linux build runner is case-sensitive. The next release would have shipped `DOCS/`
+inside the plugin zip. Fixed by updating the exclude list and adding an explicit
+"no development files leaked" assertion, matching the equivalent check already in
+MetCPT's `release.yml`.

@@ -30,7 +30,7 @@ jobs:
           # Plain cp + zip keeps forward-slash paths, always valid on Linux and
           # WordPress.
           mkdir -p build/mettranslate
-          for item in $(ls -A | grep -vE '^(\.git|\.github|\.gitattributes|\.gitignore|\.claude|node_modules|build|docs|BUILD-PLAN.*)$'); do
+          for item in $(ls -A | grep -vE '^(\.git|\.github|\.gitattributes|\.gitignore|\.claude|\.editorconfig|node_modules|build|DOCS|CLAUDE\.md|composer\.json|composer\.lock|phpcs\.xml\.dist|BUILD-PLAN.*)$'); do
             cp -r "$item" build/mettranslate/
           done
           cd build
@@ -42,6 +42,8 @@ jobs:
           unzip -l mettranslate.zip | grep -q "mettranslate/mettranslate.php" && echo "OK: mettranslate/mettranslate.php present" || (echo "ERROR: main file missing" && exit 1)
           echo "---- verifying update library is present ----"
           unzip -l mettranslate.zip | grep -q "mettranslate/libs/plugin-update-checker/plugin-update-checker.php" && echo "OK: update library present" || (echo "ERROR: update library missing" && exit 1)
+          echo "---- verifying no development files leaked ----"
+          unzip -l mettranslate.zip | grep -qE "mettranslate/(DOCS/|CLAUDE\.md|composer\.json|phpcs\.xml\.dist)" && (echo "ERROR: development files present in zip" && exit 1) || echo "OK: no development files in zip"
 
       - name: Create release and attach zip
         uses: softprops/action-gh-release@v2

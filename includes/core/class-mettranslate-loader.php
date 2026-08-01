@@ -40,7 +40,7 @@ class MetTranslate_Loader {
 	 * @return void
 	 */
 	private function load_dependencies() {
-		require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-settings.php';
+		require_once METTRANSLATE_PATH . 'includes/core/class-mettranslate-settings.php';
 
 		// Translation engines. Static utilities invoked programmatically (admin
 		// test connection, editor meta box, bulk flow), so no init hook needed.

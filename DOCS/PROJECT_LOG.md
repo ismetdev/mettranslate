@@ -30,6 +30,32 @@ current year into `DOCS/archive/PROJECT_LOG-<year>.md` and link it from here.
 
 ---
 
+## 2026-08-01 — 0.9.1, layout hardening and packaging fix (Ismet Office)
+
+Followed the documentation commit below with a small refactor, verified, then
+shipped. `MetTranslate_Settings` moved from `includes/admin/` to
+`includes/core/`, where the rest of the plugin's shared code already lives. See
+[DECISIONS.md](DECISIONS.md#d13).
+
+Verification: `php -l` on all 40 project PHP files (excluding `libs/`), a
+function inventory diff against `HEAD` confirming 106 functions before and after
+with none lost or renamed, every `require` and dynamic view path checked against
+the filesystem, and a release zip selection simulated against the workflow's own
+exclude pattern. Then tested live on `github-test.local`: home page, a translated
+post pair, category archive, search, feed, and the unauthenticated
+`admin-ajax.php` endpoint, all clean. The authenticated Settings and Bulk
+Translation screens could not be tested this way, no `wp-cli` and no admin
+credentials were available over HTTP.
+
+Found and fixed a real packaging bug while verifying: the folder rename from
+`docs/` to `DOCS/` (see the previous entry) had left `release.yml` excluding a
+name that no longer matched anything. The Linux build runner is case-sensitive,
+so the next release would have shipped `DOCS/` inside `mettranslate.zip`. Added
+`phpcs.xml.dist`, `composer.json`, `.editorconfig`, `.gitattributes` at the same
+time, matching MetCPT's tooling.
+
+Tagged `v0.9.1`.
+
 ## 2026-08-01 — Documentation set and layout hardening (Ismet Office)
 
 Added `DOCS/STATE.md`, `DOCS/PROJECT_LOG.md`, `DOCS/WRITING_RULES.md`, and

@@ -52,6 +52,7 @@ the filter, and no data migration is needed.
 
 ## Not shipped in the release zip
 
-This `docs/` tree is already excluded from the release build. The GitHub Actions
-workflow (`.github/workflows/release.yml`) stages files with a top-level filter
-that skips `docs` entirely, so `docs/agent-tasks/` never reaches `mettranslate.zip`.
+This tree, now `DOCS/agent-tasks/` (renamed from `docs/` on 2026-08-01), is
+excluded from the release build. The GitHub Actions workflow
+(`.github/workflows/release.yml`) stages files with a top-level filter that skips
+`DOCS` entirely, so `DOCS/agent-tasks/` never reaches `mettranslate.zip`.

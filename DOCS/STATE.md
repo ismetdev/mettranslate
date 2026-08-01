@@ -9,10 +9,10 @@ Last updated: 2026-08-01
 
 | | |
 |---|---|
-| Shipped version | **0.9.0** |
+| Shipped version | **0.9.1** |
 | Repository | https://github.com/ismetdev/mettranslate (public) |
 | Branch | `main` |
-| Tags | `v0.5.0`, `v0.5.1`, `v0.7.0`, `v0.7.1`, `v0.7.2`, `v0.8.0`, `v0.9.0` |
+| Tags | `v0.5.0`, `v0.5.1`, `v0.7.0`, `v0.7.1`, `v0.7.2`, `v0.8.0`, `v0.9.0`, `v0.9.1` |
 | Type | WordPress plugin |
 | Requires | WordPress 6.0+ (tested to 6.7), PHP 7.4+ |
 | Text domain | `mettranslate` |
@@ -54,8 +54,8 @@ uninstall.php           removes settings and link meta, keeps posts and images
 readme.txt              WordPress-format readme and changelog
 README.md               GitHub-facing readme, carries a version badge
 LICENSE                 GPL-2.0-or-later, full text
-includes/core/          loader, activator, deactivator
-includes/admin/         settings, admin pages, editor meta box, bulk runner,
+includes/core/          loader, activator, deactivator, settings registry
+includes/admin/         admin pages, editor meta box, bulk runner,
                         review list table, post-copy trait
 includes/admin/views/   view partials for every settings tab and admin screen
 includes/api/           engine dispatcher, one adapter per provider, shared HTTP
@@ -65,8 +65,12 @@ assets/flags/           gb.svg, my.svg used by the switch
 languages/              text-domain directory, no .pot yet
 libs/plugin-update-checker/  third party, YahnisElsts PUC v5.7, do not edit
 DOCS/                   this documentation, not shipped in the release zip
+phpcs.xml.dist, composer.json, .editorconfig  coding-standards tooling, not shipped
 .github/workflows/      release.yml
 ```
+
+`MetTranslate_Settings` moved from `includes/admin/` to `includes/core/` in 0.9.1.
+It is not admin-only: the front-end class and the activator both depend on it.
 
 Every directory carries an `index.php` silence file. That is deliberate, keep it.
 
@@ -76,7 +80,7 @@ Every directory carries an `index.php` silence file. That is deliberate, keep it
 |---|---|---|
 | Bootstrap and constants | [mettranslate.php](../mettranslate.php) | Shipped 0.1.0 |
 | Loader and wiring | [includes/core/class-mettranslate-loader.php](../includes/core/class-mettranslate-loader.php) | Admin/front-end split, shipped 0.1.0 |
-| Settings registry and meta-key constants | [includes/admin/class-mettranslate-settings.php](../includes/admin/class-mettranslate-settings.php) | `hide_translations_in_loops` added 0.9.0 |
+| Settings registry and meta-key constants | [includes/core/class-mettranslate-settings.php](../includes/core/class-mettranslate-settings.php) | `hide_translations_in_loops` added 0.9.0. Moved from `includes/admin/` in 0.9.1 |
 | Settings page, tabs, import/export, test connection | [includes/admin/class-mettranslate-admin.php](../includes/admin/class-mettranslate-admin.php) | Export key masking fixed 0.8.0 |
 | Settings tab views | [includes/admin/views/](../includes/admin/views/) | `tab-api.php` covers all engines since 0.7.0 |
 | Editor meta box, English to Malay | [includes/admin/class-mettranslate-metabox.php](../includes/admin/class-mettranslate-metabox.php) | Shipped 0.3.0, progress bar added 0.6.0 |
@@ -166,6 +170,16 @@ Same site, separate repos, separate release cycles.
 4. **`DOCS/agent-tasks/hide-duplicate-posts/README.md`** is a one-off brief written
    for another agent in July 2026. The work it describes shipped in 0.9.0. Kept as
    history, not as live documentation.
+
+Closed in 0.9.1 (2026-08-01): documentation rebuilt (this file, DECISIONS.md,
+PROJECT_LOG.md, WRITING_RULES.md, CLAUDE.md); `docs/` renamed to `DOCS/` to match
+the sibling repos; `MetTranslate_Settings` moved to `includes/core/`; a release zip
+bug fixed where `DOCS/` would have shipped inside the plugin (the old exclude list
+in `release.yml` named the lowercase `docs`, which no longer matched after the
+rename, and the Linux build runner is case-sensitive); added `phpcs.xml.dist`,
+`composer.json`, `.editorconfig`, `.gitattributes`; stale `docs/` links fixed in
+`README.md` and the agent-task brief. See
+[DECISIONS.md](DECISIONS.md#d13) and [PROJECT_LOG.md](PROJECT_LOG.md).
 
 ## How to cut the next release
 

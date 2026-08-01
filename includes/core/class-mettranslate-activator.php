@@ -43,7 +43,7 @@ class MetTranslate_Activator {
 	 */
 	private static function seed_default_settings() {
 		// The settings class holds the canonical default structure.
-		require_once METTRANSLATE_PATH . 'includes/admin/class-mettranslate-settings.php';
+		require_once METTRANSLATE_PATH . 'includes/core/class-mettranslate-settings.php';
 		add_option( self::OPTION_KEY, MetTranslate_Settings::get_defaults() );
 	}
 }

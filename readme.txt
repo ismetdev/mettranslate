@@ -4,7 +4,7 @@ Tags: translation, multilingual, hreflang, gemini, seo
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,12 @@ No. The translation is saved as a separate post. In bulk translation the Malay o
 No. Uninstalling removes only the plugin settings and its link meta. Your translated posts and images are kept.
 
 == Changelog ==
+
+= 0.9.1 =
+
+* Housekeeping: moved the settings class into includes/core, where the rest of the plugin already expects shared code to live.
+* Packaging: fixed a release zip bug where the documentation folder would have shipped inside the plugin, caused by a folder rename to match this project's other repos.
+* Added WordPress Coding Standards tooling (phpcs.xml.dist, composer.json, .editorconfig, .gitattributes) for local linting.
 
 = 0.9.0 =
 
@@ -125,6 +131,10 @@ No. Uninstalling removes only the plugin settings and its link meta. Your transl
 * Tabbed settings dashboard: Dashboard, General, Translation Rules, Gemini API, Import and Export, Help.
 
 == Upgrade Notice ==
+
+= 0.9.1 =
+
+Housekeeping and packaging fix. No functional changes.
 
 = 0.9.0 =
 

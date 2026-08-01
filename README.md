@@ -1,6 +1,6 @@
 # MetTranslate WP
 
-![Version](https://img.shields.io/badge/version-0.9.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.1-blue)
 ![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-blue)
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-blue)
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
@@ -107,7 +107,7 @@ The plugin updates itself from this repository through the bundled Plugin Update
 
 ## Development
 
-Working notes live in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (how to build and release) and [`docs/DECISIONS.md`](docs/DECISIONS.md) (why past choices were made). Pull before editing on any machine.
+Working notes live in [`DOCS/STATE.md`](DOCS/STATE.md) (layout, environment, release steps) and [`DOCS/DECISIONS.md`](DOCS/DECISIONS.md) (why past choices were made). Pull before editing on any machine.
 
 Developed and tested locally in LocalWP before release.
 
